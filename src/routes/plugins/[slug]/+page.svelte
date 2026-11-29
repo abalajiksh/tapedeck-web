@@ -26,6 +26,20 @@
 		<div class="adds"><strong>What it adds:</strong> {p.adds}</div>
 	{/if}
 
+	{#if p.upstream.length}
+		<div class="upstream">
+			<span class="ueyebrow">Waiting on upstream</span>
+			<ul>
+				{#each p.upstream as u (u.url)}
+					<li>
+						<a href={u.url} rel="noopener">{u.label}</a>
+						{#if u.note}<span class="unote">{u.note}</span>{/if}
+					</li>
+				{/each}
+			</ul>
+		</div>
+	{/if}
+
 	{#if p.link}
 		<a class="btn btn-primary out" href={p.link} rel="noopener">{p.linkLabel}</a>
 	{/if}
@@ -85,6 +99,42 @@
 		background: var(--color-neutral-100);
 		border: 1px solid var(--color-divider);
 	}
+	.upstream {
+		margin-top: 16px;
+		padding: 16px 20px;
+		border-radius: 20px;
+		background: var(--color-neutral-100);
+		border: 1px solid var(--color-divider);
+	}
+	.ueyebrow {
+		display: block;
+		font-size: 11px;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-neutral-600);
+	}
+	.upstream ul {
+		list-style: none;
+		margin: 8px 0 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.upstream li {
+		font-size: 14px;
+		color: var(--color-neutral-700);
+	}
+	.upstream a {
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 13px;
+	}
+	.unote {
+		display: block;
+		margin-top: 3px;
+		text-wrap: pretty;
+	}
+
 	.out {
 		display: inline-block;
 		margin-top: 20px;

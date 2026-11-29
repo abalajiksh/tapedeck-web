@@ -36,6 +36,10 @@ The folder name is the URL slug, so keep it lowercase and hyphenated.
   "adds": "What it contributes that the plain ListenBrainz path cannot",
   "link": "https://github.com/abalajiksh/fooyin-tapeout",
   "linkLabel": "View on GitHub",
+  "upstream": {
+    "url": "https://github.com/fooyin/fooyin/issues/1937",
+    "note": "What is being asked for, and where the thread stands."
+  },
   "order": 10
 }
 ```
@@ -51,6 +55,7 @@ The folder name is the URL slug, so keep it lowercase and hyphenated.
 | `adds` | optional | The "What it adds" line |
 | `link` | optional | Absolute `http(s)` URL to the repo or project |
 | `linkLabel` | optional | Defaults to "View on GitHub" when `link` is set |
+| `upstream` | optional | An issue elsewhere that this plugin is waiting on — see below. One object, an array of them, or a bare URL string |
 | `order` | optional | Explicit sort position. Without it, entries sort by status then name — but if *any* entry has one, that ordering takes over, so set it on all of them or none |
 
 ### Statuses
@@ -64,6 +69,36 @@ Say the true one. The page's whole premise is that the status is honest.
 | `untested` | Built, but never run against the real thing |
 | `soon` | Next in the queue; no code yet |
 | `planned` | Intended, not started |
+
+### `upstream`
+
+Where a plugin depends on someone else saying yes — a player that needs a
+settable API URL, a scrobbler that would rather live in the host application
+than beside it — name the issue and the card says so under **Waiting on
+upstream**:
+
+```json
+"upstream": {
+  "url": "https://github.com/lullabyX/sone/issues/302",
+  "label": "lullabyX/sone#302",
+  "note": "A configurable ListenBrainz server URL. Open, awaiting a maintainer's reply."
+}
+```
+
+| | | |
+| --- | --- | --- |
+| `url` | required | Absolute `http(s)` URL to the issue or pull request |
+| `label` | optional | Defaults to `owner/repo#number` parsed out of the URL; any other URL falls back to its host |
+| `note` | optional | One sentence: what is being asked, and where it stands |
+
+Several issues? Pass an array. A bare string is read as `{ url }`.
+
+**The state is declared, not fetched.** Nothing queries GitHub — not in the
+browser, which would break the promise that the site makes no third-party
+request, and not at build time either, where someone else's outage would then
+fail a deploy. So a `note` saying "open" goes stale the moment the issue closes:
+keep it short, and let the link be how a reader checks. When the answer arrives,
+the honest edit is usually the `status` and the `summary`, not just this field.
 
 ## `README.md`
 

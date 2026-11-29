@@ -71,6 +71,19 @@
 					{#if p.adds}
 						<div class="adds"><strong>What it adds:</strong> {p.adds}</div>
 					{/if}
+					{#if p.upstream.length}
+						<div class="upstream">
+							<span class="ueyebrow">Waiting on upstream</span>
+							<ul>
+								{#each p.upstream as u (u.url)}
+									<li>
+										<a href={u.url} rel="noopener">{u.label}</a>
+										{#if u.note}<span class="unote">{u.note}</span>{/if}
+									</li>
+								{/each}
+							</ul>
+						</div>
+					{/if}
 					<div class="actions">
 						{#if p.hasPage}
 							<a class="btn btn-secondary" href="/plugins/{p.slug}/">Read more</a>
@@ -321,6 +334,40 @@
 		padding-top: 12px;
 		border-top: 1px solid var(--color-divider);
 	}
+	.upstream {
+		margin-top: 12px;
+		padding-top: 12px;
+		border-top: 1px solid var(--color-divider);
+	}
+	.ueyebrow {
+		display: block;
+		font-size: 11px;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-neutral-600);
+	}
+	.upstream ul {
+		list-style: none;
+		margin: 6px 0 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.upstream li {
+		font-size: 13px;
+		color: var(--color-neutral-700);
+	}
+	.upstream a {
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 12.5px;
+	}
+	.unote {
+		display: block;
+		margin-top: 2px;
+		text-wrap: pretty;
+	}
+
 	.actions {
 		display: flex;
 		flex-wrap: wrap;

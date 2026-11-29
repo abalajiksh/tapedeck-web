@@ -40,6 +40,42 @@ const CATEGORY_ORDER = ['Players', 'Servers', 'Analysis', 'Apps'];
 
 const REQUIRED = ['name', 'kind', 'category', 'status', 'summary'];
 
+/**
+ * `https://github.com/fooyin/fooyin/issues/1937` -> `fooyin/fooyin#1937`, which
+ * is how a reader of the card expects an issue to be named. A URL that isn't an
+ * issue or a pull request falls back to its host.
+ */
+function issueRef(url) {
+	const m = url.match(/^https?:\/\/[^/]+\/([^/]+)\/([^/]+)\/(?:issues|pulls?)\/(\d+)/);
+	return m ? `${m[1]}/${m[2]}#${m[3]}` : new URL(url).host;
+}
+
+/**
+ * The upstream issues a plugin is waiting on, as one or more
+ * `{ url, label?, note? }` (a bare URL string is accepted too).
+ *
+ * Declared, never fetched. The site makes no third-party request — not in the
+ * browser, and not at build time either, where a GitHub outage would then fail
+ * a deploy — so what the card says is what the manifest says, and the link is
+ * how the reader checks the live state for themselves.
+ */
+function normalizeUpstream(slug, raw) {
+	if (!raw) return [];
+	return (Array.isArray(raw) ? raw : [raw]).map((item) => {
+		const entry = typeof item === 'string' ? { url: item } : (item ?? {});
+		if (!entry.url || !/^https?:\/\//.test(entry.url)) {
+			throw new Error(
+				`plugins/${slug}/plugin.json: every upstream entry needs an absolute http(s) url`
+			);
+		}
+		return {
+			url: entry.url,
+			label: entry.label || issueRef(entry.url),
+			note: entry.note ?? ''
+		};
+	});
+}
+
 function slugOf(path) {
 	return path.split('/').at(-2);
 }
@@ -103,6 +139,7 @@ function build() {
 			adds: m.adds ?? '',
 			link: m.link ?? '',
 			linkLabel: m.linkLabel || (m.link ? 'View on GitHub' : ''),
+			upstream: normalizeUpstream(slug, m.upstream),
 			order: typeof m.order === 'number' ? m.order : null,
 			// A README is what earns a detail page. Without one there is nothing
 			// to show beyond the card, so the card doesn't link inward.

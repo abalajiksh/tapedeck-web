@@ -57,6 +57,10 @@ A minimal `plugin.json`:
 }
 ```
 
+Blocked on an issue in someone else's repo — a player that needs a settable API
+URL before any of this can work? Name it as `upstream` and the card says so,
+with a link, under "Waiting on upstream".
+
 Every field, the category list and the five statuses are documented in
 **[`plugins/README.md`](plugins/README.md)**. Copy an existing folder if that's
 easier — [`plugins/fooyin-tapeout/`](plugins/fooyin-tapeout/) is a good model.

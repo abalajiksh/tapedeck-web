@@ -4,7 +4,11 @@
   "kind": "Player plugin",
   "category": "Players",
   "status": "soon",
-  "summary": "Scrobbling support for the SONE TIDAL client on Linux. Not started — listed because it is next in the queue rather than because there is code to look at.",
+  "summary": "Scrobbling support for the SONE TIDAL client on Linux. No code yet, and the first move is upstream rather than here: SONE already has a ListenBrainz scrobbler, so a settable API URL would make it reach a deck unchanged. The audio-quality and output-device fields — the TIDAL tier it asked for, the stream it actually decoded, the ALSA device it came out of — are the optional second step, and the one worth having, since bit-perfect output is the reason to run SONE in the first place.",
   "adds": "TIDAL playback with its real delivery format attached",
+  "upstream": {
+    "url": "https://github.com/lullabyX/sone/issues/302",
+    "note": "A configurable ListenBrainz server URL, and optionally the quality and device fields. Open, awaiting a maintainer's reply."
+  },
   "order": 30
 }
