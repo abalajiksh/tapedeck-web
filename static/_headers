@@ -13,3 +13,13 @@
 # Font files are content-stable; a new cut ships under a new filename.
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Installers are read before they are run: plain text in a browser, and never
+# cached for long, so a fix reaches the next person who pastes the line.
+/install/*.sh
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
+/install/unraid/*
+  Cache-Control: public, max-age=300
+/install/zimaos/*
+  Cache-Control: public, max-age=300

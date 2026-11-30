@@ -61,7 +61,8 @@ export const GRANTS = [
   { name: "playlists:push", what: "send to your server", on: false },
   { name: "loves:write", what: "love and unlove", on: false },
   { name: "notes:write", what: "write liner notes", on: false },
-  { name: "crate:write", what: "suggest what you don't own", on: false }
+  { name: "crate:write", what: "suggest what you don't own", on: false },
+  { name: "gear:write", what: "set up your signal chains", on: false }
 ];
 
 export const MORE = [

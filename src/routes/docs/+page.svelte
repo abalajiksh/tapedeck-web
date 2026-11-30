@@ -276,11 +276,12 @@ MUSICBRAINZ_CONTACT=you@example.com`;
 					<tr><td><code>loves:write</code></td><td>Love and unlove</td></tr>
 					<tr><td><code>notes:write</code></td><td>Write liner notes, recorded as written by that connection</td></tr>
 					<tr><td><code>crate:write</code></td><td>Suggest a record you don't own — into the Crate and nowhere else</td></tr>
+					<tr><td><code>gear:write</code></td><td>Add gear and set up signal chains — tell it what you listen on, and it wires the chain, puts it in a room and makes swappable gear a slot</td></tr>
 				</tbody>
 			</table>
 		</div>
 		<p class="para sm wide-70 mt-sm">
-			All seven are off by default. Twenty-six tools, all of them the same queries the web UI uses.
+			All eight are off by default. Twenty-nine tools, all of them the same queries the web UI uses.
 			The one to know about is <code>listening_profile</code>: it reports how much of your history
 			carries each kind of metadata and the assistant is told to call it first — which is what stops
 			"4% lossless" being said about a history where the format is simply unknown for 97% of listens.
