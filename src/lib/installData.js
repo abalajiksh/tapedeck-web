@@ -164,3 +164,56 @@ export const DOCKER = {
 		}
 	]
 };
+
+/* One-line installers and appliance templates, served from static/install/.
+ *
+ * The scripts live in this repository because their URL does; they install
+ * the same OBS packages DISTROS documents, so a repository added or dropped
+ * there has to be reflected in static/install/install.sh as well. Each
+ * `lines` is what the copy button puts on the clipboard. */
+export const APPLIANCES = [
+	{
+		id: 'proxmox',
+		name: 'Proxmox VE',
+		lede: 'A new unprivileged LXC — Ubuntu 26.04, or Debian 13 on ARM — with Tapedeck installed from the package repository and running. Run it in the host’s shell, as root. It asks for the container size (or takes the defaults) and the three settings the service needs, then prints the address.',
+		lines: ['bash -c "$(curl -fsSL https://tapedeck.cc/install/proxmox-setup.sh)"'],
+		note: 'Inside the container, update upgrades Tapedeck. Every question can be answered ahead of time with an environment variable (var_cpu, var_ram, var_disk, var_ip, MUSICBRAINZ_CONTACT…) — they are listed at the top of the script.',
+		source: '/install/proxmox-setup.sh'
+	},
+	{
+		id: 'script',
+		name: 'Any supported Linux',
+		lede: 'On Debian 13, Ubuntu 26.04, Fedora, openSUSE or Arch: adds the repository below for your distribution, checks its key against the fingerprint at the foot of this page, installs the package, asks for the settings and starts the service.',
+		lines: ['sudo bash -c "$(curl -fsSL https://tapedeck.cc/install/install.sh)"'],
+		note: 'Run it again with -- --update to upgrade and restart. Without a terminal it asks nothing and reads MUSICBRAINZ_CONTACT, PUBLIC_URL, TRUST_PROXY and TAPEDECK_SOURCE_NETWORKS from the environment.',
+		source: '/install/install.sh'
+	},
+	{
+		id: 'unraid',
+		name: 'Unraid',
+		lede: 'A Community Applications template for the container image. Docker → Add Container, then paste the template URL into Template. Fill in the MusicBrainz contact, keep the appdata path, and Apply.',
+		lines: ['https://tapedeck.cc/install/unraid/tapedeck.xml'],
+		note: 'It runs as nobody:users (99:100), the owner of Unraid’s appdata share, rather than the image’s own user — otherwise Tapedeck could not write its database or key there.',
+		source: '/install/unraid/tapedeck.xml'
+	},
+	{
+		id: 'zimaos',
+		name: 'ZimaOS and CasaOS',
+		lede: 'App Store → ＋ → Install a customized app → Import, and paste the compose file’s URL (or its contents). Set MUSICBRAINZ_CONTACT under the environment variables before you install.',
+		lines: ['https://tapedeck.cc/install/zimaos/docker-compose.yml'],
+		note: 'Data lands in /DATA/AppData/tapedeck. Back that folder up — tapedeck.key in it encrypts every stored credential.',
+		source: '/install/zimaos/docker-compose.yml'
+	}
+];
+
+/* The settings an installer asks for. Everything else is in the web UI;
+ * /usr/share/doc/tapedeck/env.example (or .env.example in the repository)
+ * lists all of them. */
+export const ENV_VARS = [
+	['MUSICBRAINZ_CONTACT', 'Required', 'An email address or URL. MusicBrainz and the Cover Art Archive refuse clients that do not identify themselves; empty, those lookups stay off.'],
+	['PUBLIC_URL', 'Behind a proxy', 'The address people reach it at, e.g. https://tapedeck.example.com. Used in links Tapedeck hands out.'],
+	['TRUST_PROXY', 'Behind a proxy', 'true only behind a reverse proxy you control: the session cookie is then Secure from X-Forwarded-Proto.'],
+	['TAPEDECK_SOURCE_NETWORKS', 'Optional', 'LAN ranges (CIDR, comma-separated) members’ media servers may be on. An admin’s sources reach anywhere; members’ reach only the public internet plus these.'],
+	['PORT', 'Optional', 'Default 8080.'],
+	['DATABASE_URL', 'Postgres only', 'A postgres:// URL, for the Postgres build. The SQLite default needs nothing.']
+];

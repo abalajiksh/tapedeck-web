@@ -5,7 +5,9 @@
 		OBS_PACKAGE,
 		ONE_CLICK,
 		KEY_FPR_SPACED,
-		DOCKER
+		DOCKER,
+		APPLIANCES,
+		ENV_VARS
 	} from '$lib/installData.js';
 
 	// Which repository each distribution's picker is on. Prerendered at the
@@ -51,15 +53,54 @@
 			and one for Postgres.
 		</p>
 		<nav class="pillrow jump" aria-label="Jump to">
+			{#each APPLIANCES as a (a.id)}
+				<a class="pill lg" href="#{a.id}">{a.name}</a>
+			{/each}
 			{#each DISTROS as d (d.id)}
 				<a class="pill lg" href="#{d.id}">{d.name}</a>
 			{/each}
 			<a class="pill lg" href="#docker">Docker</a>
+			<a class="pill lg" href="#settings">Settings</a>
 			<a class="pill lg" href="#after">After installing</a>
 			<a class="pill lg" href="#elsewhere">Anything else</a>
 		</nav>
 	</div>
 </header>
+
+<section class="band" id="quick">
+	<div class="wrap">
+		<h2 class="h2 mid">One line, or one template</h2>
+		<p class="para wide-70 mt-sm">
+			The quickest ways in. Each installs the same packages or image documented further down, and
+			asks for the one setting that matters — read a script before you run it; each is short, and
+			the link under it opens it.
+		</p>
+		<div class="distros quick">
+			{#each APPLIANCES as a (a.id)}
+				<article class="distro" id={a.id}>
+					<div class="distro-head">
+						<h3 class="h2 sm">{a.name}</h3>
+					</div>
+					<p class="para xs wide-70 lede-q">{a.lede}</p>
+					<div class="term-box">
+						<div class="term-bar">
+							<span>{a.lines[0].startsWith('http') ? 'Template URL' : 'Shell, as root'}</span>
+							<button type="button" class="copy" onclick={() => copy(a.id, a.lines)}
+								>{copied === a.id ? 'Copied' : 'Copy'}</button
+							>
+						</div>
+						<div class="term">
+							{#each a.lines as line (line)}
+								<div>{#if !line.startsWith('http')}<span class="prompt">#</span>&nbsp;{/if}{line}</div>
+							{/each}
+						</div>
+					</div>
+					<p class="para xs wide-70">{a.note} <a href={a.source}>Read it</a>.</p>
+				</article>
+			{/each}
+		</div>
+	</div>
+</section>
 
 <section class="band surface">
 	<div class="wrap">
@@ -204,6 +245,27 @@
 	</div>
 </section>
 
+<section class="band surface" id="settings">
+	<div class="wrap">
+		<h2 class="h2 mid">The settings an install needs</h2>
+		<p class="para wide-70 mt-sm">
+			Infrastructure only — in <code>/etc/tapedeck/tapedeck.env</code> for the packages, the
+			container's environment for Docker. Everything else (sources, scrobbling services, users) is
+			set in the web UI.
+		</p>
+		<div class="scroll-x mt-sm">
+			<table class="table cover">
+				<thead><tr><th>Variable</th><th>When</th><th>What it does</th></tr></thead>
+				<tbody>
+					{#each ENV_VARS as [k, when, what] (k)}
+						<tr><td><code>{k}</code></td><td>{when}</td><td>{what}</td></tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	</div>
+</section>
+
 <section class="band dark" id="after">
 	<div class="wrap grid-320">
 		<div>
@@ -287,6 +349,9 @@
 <style>
 	.jump {
 		margin-top: 26px;
+	}
+	.lede-q {
+		margin: 0 0 14px;
 	}
 	.jump .pill {
 		text-decoration: none;

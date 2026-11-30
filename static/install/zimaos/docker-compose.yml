@@ -1,0 +1,73 @@
+# Tapedeck for ZimaOS (and CasaOS).
+#
+# App Store → ＋ (top right) → Install a customized app → Import →
+# paste this file, or its URL: https://tapedeck.cc/install/zimaos/docker-compose.yml
+# Set MUSICBRAINZ_CONTACT under Environment variables before installing.
+#
+# `user: "0:0"`: ZimaOS creates /DATA/AppData/tapedeck as root, and the
+# image's own user (UID 10001) could not write its database or credential key
+# there. Back that folder up — tapedeck.key in it encrypts every stored
+# credential.
+name: tapedeck
+services:
+  tapedeck:
+    image: ghcr.io/abalajiksh/tapedeck:latest
+    container_name: tapedeck
+    restart: unless-stopped
+    user: "0:0"
+    ports:
+      - target: 8080
+        published: "8080"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/tapedeck
+        target: /data
+    environment:
+      MUSICBRAINZ_CONTACT: ""
+      PUBLIC_URL: ""
+      TRUST_PROXY: "false"
+      TAPEDECK_SOURCE_NETWORKS: ""
+    x-casaos:
+      envs:
+        - container: MUSICBRAINZ_CONTACT
+          description:
+            en_us: Required. An email address or URL you can be reached at — MusicBrainz refuses anonymous clients.
+        - container: PUBLIC_URL
+          description:
+            en_us: Only behind a reverse proxy or tunnel, e.g. https://tapedeck.example.com
+        - container: TRUST_PROXY
+          description:
+            en_us: true only behind a reverse proxy you control.
+        - container: TAPEDECK_SOURCE_NETWORKS
+          description:
+            en_us: LAN ranges members' media servers are on, e.g. 192.168.1.0/24
+      ports:
+        - container: "8080"
+          description:
+            en_us: Web UI and APIs
+      volumes:
+        - container: /data
+          description:
+            en_us: Databases, uploads and tapedeck.key. Back this up.
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  main: tapedeck
+  author: Tapedeck
+  developer: Tapedeck
+  category: Media
+  icon: https://tapedeck.cc/install/tapedeck-icon.png
+  index: /
+  port_map: "8080"
+  scheme: http
+  title:
+    en_us: Tapedeck
+  tagline:
+    en_us: A self-hosted music journal and scrobbler
+  description:
+    en_us: Records what you listen to from Plex, Jellyfin, Navidrome, Roon and ListenBrainz-compatible players, enriches it from MusicBrainz and forwards it to Last.fm and ListenBrainz. Open it straight after installing and create the admin account — until it exists, the setup page answers anyone who can reach it.
+  tips:
+    before_install:
+      en_us: Set MUSICBRAINZ_CONTACT to an email address or URL first.
