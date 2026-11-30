@@ -1,0 +1,14 @@
+{
+  "name": "DVinyl sync",
+  "by": "DVinyl is by Kyonew",
+  "kind": "Collection sync",
+  "category": "Apps",
+  "status": "planned",
+  "summary": "A DVinyl collection and a Tapedeck shelf staying in step, rather than the one-off import that works today. DVinyl would keep owning the catalogue — artist, title, year, format, label, catalogue number, country, edition, location, barcode, images — and Tapedeck would hand back two read-only figures per record: how often it has been played, and when it was last played. Nothing new in DVinyl accepts requests from outside: every call goes out from DVinyl to a URL its own admin sets. Not started, and it cannot start here: DVinyl's plugin system has no way for a plugin to hear that a Music item changed, which is the hook the whole thing hangs on.",
+  "adds": "The shelf you already catalogued, kept current without re-importing — and play counts visible in the place you file your records",
+  "upstream": {
+    "url": "https://github.com/Kyonew/DVinyl/issues/254",
+    "note": "Asking for plugin hooks on item changes — no public API, no token auth, nothing inbound. Open; four possible shapes offered, including leaving it out of DVinyl entirely."
+  },
+  "order": 90
+}

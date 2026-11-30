@@ -271,6 +271,13 @@
 			export is the way in. The reader is pinned against a real DVinyl 3.2.1 export rather than
 			against the shape its docs describe.
 		</p>
+		<p class="para wide-64 mt-sm">
+			Keeping the two in step afterwards would need a hook inside DVinyl — something a plugin can
+			listen to when a record changes. That is asked for in
+			<a href="https://github.com/Kyonew/DVinyl/issues/254" rel="noopener">Kyonew/DVinyl#254</a>,
+			and it is open. Until it is answered, the import is a one-off and the page says so rather
+			than promising a sync.
+		</p>
 		<div class="grid-280 mt-lg">
 			<div class="card elev-sm pad">
 				<div class="card-kicker">What crosses over</div>
