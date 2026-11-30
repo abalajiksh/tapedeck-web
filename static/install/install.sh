@@ -19,6 +19,12 @@
 #   TRUST_PROXY                true behind a reverse proxy you control
 #   TAPEDECK_SOURCE_NETWORKS   LAN ranges members' media servers live on
 #   PORT                       default 8080
+#   INSTALL_FFMPEG=0           the same as --no-ffmpeg
+#
+# ffmpeg (with libx264) is what exports a report Mixdown as video. On Debian,
+# Ubuntu and Arch the distribution's own ffmpeg has it, so it is installed too
+# unless you pass --no-ffmpeg. Fedora's and openSUSE's own builds leave x264
+# out, so there it is not installed, and the script says how to add it.
 #
 # Re-running is safe: it upgrades the package and only writes settings it was
 # given. `install.sh --update` upgrades and restarts, and asks nothing.
@@ -53,7 +59,8 @@ for a in "$@"; do
   case "$a" in
     --update) MODE=update ;;
     --yes|-y) TAPEDECK_NONINTERACTIVE=1 ;;
-    -h|--help) sed -n '2,26p' "$0" 2>/dev/null || true; exit 0 ;;
+    --no-ffmpeg) INSTALL_FFMPEG=0 ;;
+    -h|--help) sed -n '2,33p' "$0" 2>/dev/null || true; exit 0 ;;
     *) die "Unknown option: $a (try --help)" ;;
   esac
 done
@@ -210,6 +217,10 @@ case "$FAMILY" in
     zypper -n -q install tapedeck
     ;;
   pacman)
+    # A keyring with no local master key cannot sign anything, and
+    # --lsign-key below then fails. A desktop install made one at setup; a
+    # fresh container or LXC template has none until --init.
+    pacman-key --list-secret-keys 2>/dev/null | grep '^sec' >/dev/null || pacman-key --init >/dev/null 2>&1
     curl -fsSL "$BASE/$REPO/x86_64/home_abksh_tapedeck_Arch.key" | pacman-key --add - >/dev/null
     # --lsign-key with the fingerprint is what trusts it; the fetch above only
     # puts a key in the ring, and an impostor would not carry this one.
@@ -222,6 +233,38 @@ case "$FAMILY" in
     ;;
 esac
 ok "Installed tapedeck $(pkg_version)"
+
+# ── ffmpeg, for exporting report Mixdowns as video ────────────────────────
+# Tapedeck asks once, at startup, for an ffmpeg whose encoders include libx264
+# (report_video.rs); without one a Mixdown plays in the browser and offers no
+# video. Never fatal: Tapedeck runs the same either way.
+#
+# `grep >/dev/null`, not `grep -q`: -q stops reading at the first match, ffmpeg
+# then dies of SIGPIPE, and under pipefail that reads as "not found".
+ffmpeg_x264() { need ffmpeg && ffmpeg -hide_banner -encoders 2>/dev/null | grep libx264 >/dev/null; }
+FFMPEG_STATE=on
+case "$FAMILY" in
+  apt|pacman)
+    if [[ "${INSTALL_FFMPEG:-1}" == 0 ]]; then
+      ffmpeg_x264 || FFMPEG_STATE=skipped
+    elif ffmpeg_x264; then
+      ok "ffmpeg is already here, with libx264"
+    else
+      info "Installing ffmpeg, for exporting report Mixdowns as video"
+      if [[ "$FAMILY" == apt ]]; then
+        apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null 2>&1 || true
+      else
+        pacman -S --noconfirm --needed ffmpeg >/dev/null 2>&1 || true
+      fi
+      if ffmpeg_x264; then ok "Installed ffmpeg"; else FFMPEG_STATE=failed; fi
+    fi ;;
+  dnf|zypper)
+    # The distribution's own ffmpeg has no libx264 (ffmpeg-free on Fedora,
+    # ffmpeg-N on openSUSE): installing it would change nothing. The build
+    # that has it lives in RPM Fusion or Packman, a repository this script
+    # does not add on the machine owner's behalf.
+    ffmpeg_x264 || FFMPEG_STATE=missing ;;
+esac
 
 # ── Settings ──────────────────────────────────────────────────────────────
 [[ -f "$ENV_FILE" ]] || { install -d -m 0755 /etc/tapedeck; : >"$ENV_FILE"; chmod 0640 "$ENV_FILE"; }
@@ -288,3 +331,34 @@ cat <<EOF
               or your package manager, with the rest of the system
 
 EOF
+
+# Last, so it is the thing left on the screen.
+case "$FFMPEG_STATE" in
+  skipped)
+    printf ' %sVideo export is off%s (--no-ffmpeg): report Mixdowns play in the browser.\n' "$DIM" "$CL"
+    printf ' %sTo turn it on later, install ffmpeg and run: systemctl restart tapedeck%s\n\n' "$DIM" "$CL" ;;
+  failed)
+    warn "ffmpeg could not be installed, so report Mixdowns cannot be exported as video."
+    if [[ "$FAMILY" == apt ]]; then
+      warn "On Ubuntu it is in 'universe': add-apt-repository universe && apt install ffmpeg"
+    else
+      warn "Try: pacman -S ffmpeg"
+    fi
+    warn "Then: systemctl restart tapedeck"
+    printf '\n' >&2 ;;
+  missing)
+    if need ffmpeg; then
+      warn "This ffmpeg has no libx264, so report Mixdowns cannot be exported as video."
+    else
+      warn "ffmpeg is not installed, so report Mixdowns cannot be exported as video."
+    fi
+    if [[ "$FAMILY" == dnf ]]; then
+      warn "Fedora's own ffmpeg leaves x264 out. The full build is in RPM Fusion:"
+      printf '     dnf install https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %%fedora).noarch.rpm\n' >&2
+      printf '     dnf install --allowerasing ffmpeg\n' >&2
+    else
+      warn "openSUSE's own ffmpeg leaves x264 out. The full build is in Packman:"
+      printf '     zypper install opi && opi codecs\n' >&2
+    fi
+    printf '     systemctl restart tapedeck\n\n' >&2 ;;
+esac
