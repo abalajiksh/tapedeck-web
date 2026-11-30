@@ -13,6 +13,9 @@
 #
 #   var_ctid  var_hostname  var_cpu  var_ram  var_disk  var_os (ubuntu|debian)
 #   var_storage  var_template_storage  var_bridge  var_ip (dhcp | CIDR)  var_gw
+#   var_ffmpeg (yes|no)   ffmpeg in the container, for exporting report
+#                         Mixdowns as video. Yes unless the advanced settings
+#                         or this say no.
 #   MUSICBRAINZ_CONTACT  PUBLIC_URL  TRUST_PROXY  TAPEDECK_SOURCE_NETWORKS
 #   TAPEDECK_DEFAULTS=1   take every default and ask only what has none
 #
@@ -113,10 +116,11 @@ OS="${var_os:-ubuntu}"
 BRG="${var_bridge:-vmbr0}"
 NET="${var_ip:-dhcp}"
 GW="${var_gw:-}"
+FFMPEG="${var_ffmpeg:-yes}"
 [[ "$HOST_ARCH" == amd64 || "$HOST_ARCH" == x86_64 ]] || OS=debian   # Ubuntu 26.04 is amd64-only on OBS
 
 if [[ "${TAPEDECK_DEFAULTS:-0}" != 1 ]]; then
-  if ! yesno "Settings" "Create the container with the default settings?\n\n  ID ${CTID} · ${HN} · ${CPU} cores · ${RAM} MB · ${DISK} GB\n  ${OS^} · ${BRG} · ${NET}\n\nNo opens the advanced settings."; then
+  if ! yesno "Settings" "Create the container with the default settings?\n\n  ID ${CTID} · ${HN} · ${CPU} cores · ${RAM} MB · ${DISK} GB\n  ${OS^} · ${BRG} · ${NET} · ffmpeg ${FFMPEG}\n\nNo opens the advanced settings."; then
     CTID="$(input "Container ID" "Container ID:" "$CTID")" || die "Cancelled."
     HN="$(input "Hostname" "Hostname:" "$HN")" || die "Cancelled."
     CPU="$(input "CPU" "CPU cores:" "$CPU")" || die "Cancelled."
@@ -130,8 +134,17 @@ if [[ "${TAPEDECK_DEFAULTS:-0}" != 1 ]]; then
     BRG="$(input "Network" "Bridge:" "$BRG")" || die "Cancelled."
     NET="$(input "Network" "IPv4: dhcp, or an address with its prefix (192.168.1.50/24):" "$NET")" || die "Cancelled."
     if [[ "$NET" != dhcp ]]; then GW="$(input "Network" "Gateway:" "$GW")" || die "Cancelled."; fi
+    # whiptail --defaultno makes No the highlighted button, so the default
+    # answer is always the current value.
+    if whiptail --backtitle "$WT_TITLE" --title "ffmpeg" $([[ $FFMPEG == no ]] && echo --defaultno) --yesno \
+      "Install ffmpeg in the container?\n\nIt is what exports a report Mixdown as a video. Without it a Mixdown still plays in the browser; it just cannot be downloaded.\n\nAbout 450 MB of disk." 13 72; then
+      FFMPEG=yes
+    else
+      FFMPEG=no
+    fi
   fi
 fi
+[[ "$FFMPEG" == yes || "$FFMPEG" == no ]] || die "var_ffmpeg must be yes or no."
 
 [[ "$CTID" =~ ^[0-9]+$ ]] || die "Container ID must be a number."
 if pct status "$CTID" >/dev/null 2>&1 || qm status "$CTID" >/dev/null 2>&1; then die "ID $CTID is already in use."; fi
@@ -237,11 +250,19 @@ msg_ok "Installer in place"
 
 msg_info "Installing Tapedeck (this takes a minute)"
 pct exec "$CTID" -- env \
-  TAPEDECK_NONINTERACTIVE=1 \
+  TAPEDECK_NONINTERACTIVE=1 INSTALL_FFMPEG="$([[ $FFMPEG == yes ]] && echo 1 || echo 0)" \
   MUSICBRAINZ_CONTACT="$MB" PUBLIC_URL="$PUB" TRUST_PROXY="$PROXY" TAPEDECK_SOURCE_NETWORKS="$NETS" \
   /usr/local/sbin/tapedeck-install >/tmp/tapedeck-install-"$CTID".log 2>&1 \
   || { msg_error "Installing failed — the log is /tmp/tapedeck-install-${CTID}.log"; tail -n 15 /tmp/tapedeck-install-"$CTID".log >&2; exit 1; }
 msg_ok "Tapedeck installed and running"
+if [[ "$FFMPEG" == yes ]]; then
+  # The installer never fails over ffmpeg, so whether it arrived is asked here.
+  if pct exec "$CTID" -- bash -c 'ffmpeg -hide_banner -encoders 2>/dev/null | grep libx264 >/dev/null'; then
+    msg_ok "ffmpeg installed: report Mixdowns can be exported as video"
+  else
+    msg_warn "ffmpeg could not be installed — Mixdowns play in the browser only. Log: /tmp/tapedeck-install-${CTID}.log"
+  fi
+fi
 
 # `update` inside the container, as the community helper scripts do.
 pct exec "$CTID" -- bash -c 'cat >/usr/bin/update <<"UPD"
@@ -261,4 +282,6 @@ printf '   Container  %s (%s)\n' "$CTID" "$HN"
 printf '   Shell      pct enter %s\n' "$CTID"
 printf '   Update     run %supdate%s inside the container\n' "$BOLD" "$CL"
 printf '   Settings   /etc/tapedeck/tapedeck.env, then systemctl restart tapedeck\n'
-printf '   Back up    /var/lib/tapedeck — tapedeck.key above all\n\n'
+printf '   Back up    /var/lib/tapedeck — tapedeck.key above all\n'
+[[ "$FFMPEG" == no ]] && printf '   Video      off (no ffmpeg); to add it: apt install ffmpeg, then systemctl restart tapedeck\n'
+printf '\n'
