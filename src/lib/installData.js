@@ -151,8 +151,8 @@ export const DOCKER = {
 			body: 'Nothing moves a SQLite history into Postgres yet, so the Postgres image pointed at an empty database starts empty. Each image refuses the other’s URL outright rather than guessing — a Postgres build handed the image’s default sqlite: path says so and stops before it connects.'
 		},
 		{
-			title: 'No ffmpeg in the images',
-			body: 'A report Mixdown plays in the browser, but exporting one as a video needs ffmpeg, which the images deliberately do not carry. The repository README shows how to add it if you want the export.'
+			title: 'Mixdown videos without ffmpeg',
+			body: 'Since 0.135.4 the binary encodes a report Mixdown’s video itself, so the images export it with nothing added for it — 0.135.3 was the one release that carried ffmpeg.'
 		},
 		{
 			title: 'Non-root, and health-checked',
