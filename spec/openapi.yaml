@@ -61,7 +61,12 @@ info:
 
     * Timestamps are **Unix seconds, UTC**, and always the *start* of play.
     * Errors are `{ "code": <int>, "error": "<message>" }` with a matching HTTP
-      status.
+      status. The OAuth endpoints, under `/oauth/` and `/api/v1/oauth/`, answer
+      in RFC 6749's `{ "error": "<code>", "error_description": "<message>" }`
+      instead.
+    * A request the HTTP server cannot read at all, such as a path too long to
+      parse, is refused by the server itself before any handler runs: an empty
+      body with its status (`414` for that one), documented on no operation.
     * Every user-scoped query is filtered by the caller's own `user_id`. Scopes
       widen *who may ask*, never *whose data is returned*.
     * Counting endpoints exclude skipped listens (`skipped = FALSE`).
@@ -82,7 +87,7 @@ info:
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later
-  version: 0.137.2
+  version: 0.137.3
 servers:
 - url: /
   description: The Tapedeck instance serving this document.
@@ -103,11 +108,9 @@ paths:
       operationId: spec
       responses:
         '200':
-          description: The OpenAPI document.
+          description: The OpenAPI document, as YAML.
           content:
-            application/yaml:
-              schema:
-                type: string
+            application/yaml: {}
       security: []
   /health:
     get:
@@ -154,11 +157,11 @@ paths:
               schema:
                 type: string
         '401':
-          description: Neither the bearer token nor an **admin** session. A non-admin session is refused the same way — every gauge is instance-wide. The body is plain text saying how to get in, not the JSON error.
+          description: Neither the bearer token nor an **admin** session. A non-admin session is refused the same way — every gauge is instance-wide. The `error` says how to get in.
           content:
-            text/plain:
+            application/json:
               schema:
-                type: string
+                $ref: '#/components/schemas/Error'
       security:
       - metricsBearer: []
       - sessionCookie: []
@@ -207,6 +210,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/auth/status:
     get:
       tags:
@@ -252,6 +259,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security: []
   /api/v1/auth/login:
     post:
@@ -278,12 +289,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SignedIn'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           description: Bad credentials, or the account is disabled.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
         '429':
           description: Too many failed attempts from this address, or on this account. `Retry-After` says how long to wait.
           content:
@@ -308,6 +325,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Ok'
+      security: []
   /api/v1/auth/me:
     get:
       tags:
@@ -375,6 +393,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /admin/users/{id}:
     delete:
       tags:
@@ -441,6 +463,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /admin/tokens:
     get:
       tags:
@@ -495,6 +521,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '404':
+          description: No user has that `user_id`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /admin/tokens/{id}:
     delete:
       tags:
@@ -517,6 +553,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Ok'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -558,6 +596,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /admin/tokens/{id}/rotate:
     post:
       tags:
@@ -580,6 +622,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RotatedToken'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -632,6 +676,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/profile/password:
     post:
       tags:
@@ -670,6 +718,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/profile/avatar:
     get:
       tags:
@@ -825,6 +877,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
         '503':
           description: One or more listens could not be stored. **Retryable** — resend the batch; dedup makes that safe. Distinct from `rejected`, which is the do-not-retry list.
           content:
@@ -963,6 +1019,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LbPlayingNowResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -992,6 +1050,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LbCountResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1021,6 +1081,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LbServices'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1071,6 +1133,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LbLatestImport'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1103,6 +1167,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - apiToken: []
       - sessionCookie: []
@@ -1128,12 +1196,13 @@ paths:
         account and **only that account can approve it**.
       operationId: start
       requestBody:
-        description: Optional.
+        description: Optional. Send no body at all, or valid JSON.
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/StartBody'
-        required: true
+              oneOf:
+              - type: 'null'
+              - $ref: '#/components/schemas/StartBody'
       responses:
         '200':
           description: Pairing started.
@@ -1141,6 +1210,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PairingStarted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
         '429':
           description: Rate limited.
           content:
@@ -1180,6 +1255,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PairingPending'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
         '429':
           description: Polling too fast. Back off and keep the pairing alive.
           content:
@@ -1208,6 +1287,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PairingRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -1231,12 +1312,13 @@ paths:
         schema:
           type: string
       requestBody:
-        description: Optional.
+        description: Optional. Send no body at all, or valid JSON.
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ApproveBody'
-        required: true
+              oneOf:
+              - type: 'null'
+              - $ref: '#/components/schemas/ApproveBody'
       responses:
         '200':
           description: Approved. `status` is `approved`.
@@ -1260,6 +1342,10 @@ paths:
                 $ref: '#/components/schemas/Error'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/scrobbles:
     get:
       tags:
@@ -1337,6 +1423,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ListenPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1390,6 +1478,8 @@ paths:
       responses:
         '204':
           description: Deleted.
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1427,7 +1517,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/EditedListen'
         '400':
-          description: Not one of your chains, a variant without a chain, or one belonging to another chain.
+          description: Not one of your chains, a variant without a chain, one belonging to another chain, or an `mbid_recording` that isn't a MusicBrainz id.
           content:
             application/json:
               schema:
@@ -1438,6 +1528,16 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'The new `mbid_recording` is another song: the error names it. Nothing was changed; send again with `confirm_mismatch: true` to keep it anyway.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - apiToken:
         - write
@@ -1507,6 +1607,10 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/scrobbles/bulk-company:
@@ -1560,6 +1664,10 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/scrobbles/bulk-chain:
     post:
       tags:
@@ -1601,6 +1709,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/search:
     get:
       tags:
@@ -1636,6 +1748,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SearchResults'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -1687,6 +1801,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Skips'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -1743,7 +1859,7 @@ paths:
         in: query
         description: |-
           The window, rolling back from now: `today`, `d7` (or `week`), `month`
-          (or `last30`), `year`, or `all`, the default. Anything else is all time.
+          (or `last30`), `year`, or `all`, the default. Anything else is a 400.
         required: false
         schema:
           type: string
@@ -1770,6 +1886,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RangedStats'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1797,7 +1915,7 @@ paths:
         in: query
         description: |-
           The window, rolling back from now: `week`, `month` (or `last30`),
-          `year`, or `all`, the default. Anything else is all time.
+          `year`, or `all`, the default. Anything else is a 400.
         required: false
         schema:
           type: string
@@ -1810,6 +1928,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StatsGraphs'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1830,7 +1950,7 @@ paths:
         in: query
         description: |-
           The window, rolling back from now: `today`, `d7` (or `week`), `month`
-          (or `last30`), `year`, or `all`, the default. Anything else is all time.
+          (or `last30`), `year`, or `all`, the default. Anything else is a 400.
         required: false
         schema:
           type: string
@@ -1857,6 +1977,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Personality'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -1924,6 +2046,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LyricDocument'
+        '400':
+          $ref: '#/components/responses/BadRequest'
       security:
       - apiToken:
         - read
@@ -1971,6 +2095,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/lyrics/library:
@@ -2016,6 +2146,10 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - apiToken:
         - write
@@ -2102,6 +2236,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           description: The body is missing `artist` or `title` outright.
       security:
@@ -2147,11 +2285,13 @@ paths:
         required: true
         schema:
           type: string
+          pattern: \S
       - name: title
         in: query
         required: true
         schema:
           type: string
+          pattern: \S
       - name: search_artist
         in: query
         description: |-
@@ -2224,12 +2364,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '404':
           description: LRCLIB has no record with that id.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           description: The body is missing a field outright.
       security:
@@ -2249,24 +2393,13 @@ paths:
         required: true
         schema:
           type: string
+          pattern: \S
       - name: title
         in: query
         required: true
         schema:
           type: string
-      - name: album
-        in: query
-        description: |-
-          Which record to draw the tracklist from.
-
-          Optional and resolved from the history when it is absent, because the
-          caller is usually a note or a history row that knows the track and not
-          the record it was filed under. Passed explicitly it wins, since a track
-          on three compilations has three honest answers and only the caller knows
-          which one is being read.
-        required: false
-        schema:
-          type: string
+          pattern: \S
       responses:
         '200':
           description: Forgotten, or there was none.
@@ -2280,6 +2413,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
       security:
       - sessionCookie: []
   /api/v1/lyrics/keys:
@@ -2347,6 +2482,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LyricsCoverage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
       security:
       - sessionCookie: []
   /api/v1/mbids/status:
@@ -2553,6 +2690,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/sanitize/musicbrainz-misses:
     get:
       tags:
@@ -2600,6 +2741,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/sessions:
     get:
       tags:
@@ -2637,6 +2782,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SessionList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -2664,6 +2811,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SessionDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -2710,6 +2859,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/sessions/merge:
     post:
       tags:
@@ -2738,6 +2891,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/sessions/{id}/split:
     post:
       tags:
@@ -2778,6 +2935,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/sessions/rebuild:
     post:
       tags:
@@ -2813,6 +2974,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RebuildStarted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '409':
@@ -2821,6 +2984,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RebuildRunning'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/sessions/rebuild/{job_id}:
     get:
       tags:
@@ -2832,9 +2999,9 @@ paths:
         exists.
 
         The registry is in memory, so a job is lost if the process restarts.
-        That is safe rather than merely tolerable: the rebuild is one
-        transaction, so a process that dies mid-pass rolls back instead of
-        leaving half a regrouping behind — only the progress report is lost.
+        That is safe: the rebuild is written in batches, and every listen has a
+        session after each one. A process that dies partway leaves the older part
+        of the history regrouped and the rest as it was; start it again to finish.
       operationId: rebuild_status
       parameters:
       - name: job_id
@@ -2850,6 +3017,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RebuildJob'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -2915,6 +3084,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PublicNowPlaying'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           description: No such user, or they do not publish. Identical answers.
           content:
@@ -2978,6 +3149,10 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/preferences:
@@ -3029,6 +3204,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/scrobble-settings:
     get:
       tags:
@@ -3207,6 +3386,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/loves/pull:
     post:
       tags:
@@ -3243,7 +3426,7 @@ paths:
       parameters:
       - name: format
         in: query
-        description: '`csv`, or anything else for JSON — the default.'
+        description: '`json`, the default, or `csv`. Anything else is a 400.'
         required: false
         schema:
           type: string
@@ -3261,6 +3444,8 @@ paths:
             text/csv:
               schema:
                 type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
   /api/v1/backup:
@@ -3354,6 +3539,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Reports'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3474,6 +3661,8 @@ paths:
         required: false
         schema:
           type: string
+          default: story
+          pattern: ^(story|square|wide)$
       - name: theme
         in: query
         description: |-
@@ -3493,6 +3682,8 @@ paths:
         required: false
         schema:
           type: string
+          default: png
+          pattern: ^(png|svg)$
       responses:
         '200':
           description: 'The image. `Cache-Control` is `private`: it is one person''s listening, and a shared cache must not hold it.'
@@ -3666,6 +3857,8 @@ paths:
             font/ttf:
               schema:
                 $ref: '#/components/schemas/Bytes'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           description: No such font.
           content:
@@ -3779,6 +3972,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MixdownVideo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           description: No such export. They are kept for an hour, and only their owner can see them.
           content:
@@ -3810,6 +4005,8 @@ paths:
             video/mp4:
               schema:
                 $ref: '#/components/schemas/Bytes'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           description: No such export, or it has expired.
           content:
@@ -3844,8 +4041,8 @@ paths:
         in: query
         description: |-
           How long is "not lately", in days. Defaults to six months — long enough
-          that a gap is meaningful rather than just a busy fortnight. Clamped to
-          between a week and ten years.
+          that a gap is meaningful rather than just a busy fortnight. Between a
+          week and ten years.
         required: false
         schema:
           type: integer
@@ -3870,6 +4067,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Rediscovery'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -3899,8 +4098,8 @@ paths:
         in: query
         description: |-
           How long is "not lately", in days. Defaults to six months — long enough
-          that a gap is meaningful rather than just a busy fortnight. Clamped to
-          between a week and ten years.
+          that a gap is meaningful rather than just a busy fortnight. Between a
+          week and ten years.
         required: false
         schema:
           type: integer
@@ -3925,6 +4124,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GearRows'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -3956,6 +4157,8 @@ paths:
         required: false
         schema:
           type: string
+          default: pieces
+          pattern: ^(pieces|movements|composers|performances|conductor|orchestra|ensemble|soloist)$
       - name: range
         in: query
         description: '`today`, `d7`, `month`, `year` or `all` (default), as on Top Charts.'
@@ -3970,6 +4173,8 @@ paths:
         required: false
         schema:
           type: string
+          default: hours
+          pattern: ^(hours|plays|hearings)$
       - name: composer
         in: query
         description: 'Narrow to one composer: a key from a `composers` row.'
@@ -4035,12 +4240,16 @@ paths:
         required: false
         schema:
           type: string
+          default: all
+          pattern: ^(all|score|ambient)$
       - name: kind
         in: query
         description: '`tracks` (default), `albums` or `artists`.'
         required: false
         schema:
           type: string
+          default: tracks
+          pattern: ^(tracks|albums|artists)$
       - name: range
         in: query
         required: false
@@ -4125,18 +4334,24 @@ paths:
         schema:
           type: integer
           format: int32
+          maximum: 2300
+          minimum: 1900
       - name: range
         in: query
         description: '`season` (default), `year` or `all`.'
         required: false
         schema:
           type: string
+          default: season
+          pattern: ^(season|year|all)$
       - name: rank
         in: query
         description: '`songs` (default; covers of one song are one row), `artists` or `albums`.'
         required: false
         schema:
           type: string
+          default: songs
+          pattern: ^(songs|artists|albums)$
       - name: metric
         in: query
         description: '`plays` (default) or `hours`.'
@@ -4190,6 +4405,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Versions'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -4214,16 +4431,23 @@ paths:
           type: string
       - name: season
         in: query
+        description: |-
+          The season, by the year it began. The running or most recent one when
+          absent.
         required: false
         schema:
           type: integer
           format: int32
+          maximum: 2300
+          minimum: 1900
       - name: size
         in: query
         description: '`story` (default), `square` or `wide`. The image only.'
         required: false
         schema:
           type: string
+          default: story
+          pattern: ^(story|square|wide)$
       - name: theme
         in: query
         description: '`dark` (default) or `light`.'
@@ -4263,16 +4487,23 @@ paths:
           type: string
       - name: season
         in: query
+        description: |-
+          The season, by the year it began. The running or most recent one when
+          absent.
         required: false
         schema:
           type: integer
           format: int32
+          maximum: 2300
+          minimum: 1900
       - name: size
         in: query
         description: '`story` (default), `square` or `wide`. The image only.'
         required: false
         schema:
           type: string
+          default: story
+          pattern: ^(story|square|wide)$
       - name: theme
         in: query
         description: '`dark` (default) or `light`.'
@@ -4286,6 +4517,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MixdownResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -4312,16 +4545,23 @@ paths:
           type: string
       - name: season
         in: query
+        description: |-
+          The season, by the year it began. The running or most recent one when
+          absent.
         required: false
         schema:
           type: integer
           format: int32
+          maximum: 2300
+          minimum: 1900
       - name: size
         in: query
         description: '`story` (default), `square` or `wide`. The image only.'
         required: false
         schema:
           type: string
+          default: story
+          pattern: ^(story|square|wide)$
       - name: theme
         in: query
         description: '`dark` (default) or `light`.'
@@ -4335,6 +4575,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MixdownVideo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -4369,16 +4611,23 @@ paths:
           type: string
       - name: season
         in: query
+        description: |-
+          The season, by the year it began. The running or most recent one when
+          absent.
         required: false
         schema:
           type: integer
           format: int32
+          maximum: 2300
+          minimum: 1900
       - name: size
         in: query
         description: '`story` (default), `square` or `wide`. The image only.'
         required: false
         schema:
           type: string
+          default: story
+          pattern: ^(story|square|wide)$
       - name: theme
         in: query
         description: '`dark` (default) or `light`.'
@@ -4392,6 +4641,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PlaylistMade'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -4425,6 +4676,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Composition'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -4458,6 +4711,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ClassicalStats'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -4491,6 +4746,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Timeline'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -4516,6 +4773,8 @@ paths:
         schema:
           type: integer
           format: int32
+          maximum: 2300
+          minimum: 1900
       responses:
         '200':
           description: OK.
@@ -4523,6 +4782,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Anniversaries'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -4555,6 +4816,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OverrideStates'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -4587,6 +4850,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - apiToken:
         - write
@@ -4656,6 +4923,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LabSpace'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '409':
@@ -4931,11 +5200,14 @@ paths:
         required: true
         schema:
           type: string
+          pattern: ^(track|recording|song|album|release|artist)$
       - name: name
         in: query
+        description: Not blank.
         required: true
         schema:
           type: string
+          pattern: \S
       - name: artist
         in: query
         description: |-
@@ -4983,6 +5255,8 @@ paths:
             image/*:
               schema:
                 $ref: '#/components/schemas/Bytes'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -5017,6 +5291,8 @@ paths:
             image/*:
               schema:
                 $ref: '#/components/schemas/Bytes'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -5079,6 +5355,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/art/upload/{name}:
     get:
       tags:
@@ -5107,6 +5387,8 @@ paths:
             image/*:
               schema:
                 $ref: '#/components/schemas/Bytes'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -5204,16 +5486,18 @@ paths:
       parameters:
       - name: artist
         in: query
-        description: As you would submit it.
+        description: As you would submit it. Not blank.
         required: true
         schema:
           type: string
+          pattern: \S
       - name: album
         in: query
-        description: As you would submit it.
+        description: As you would submit it. Not blank.
         required: true
         schema:
           type: string
+          pattern: \S
       responses:
         '200':
           description: Whether a cover is already held.
@@ -5326,6 +5610,8 @@ paths:
         required: false
         schema:
           type: string
+          default: portrait
+          pattern: ^(portrait|wide)$
       responses:
         '200':
           description: The picker's tiles.
@@ -5364,6 +5650,7 @@ paths:
         required: true
         schema:
           type: string
+          pattern: ^(portrait|wide)$
       responses:
         '200':
           description: 'Image bytes, `Cache-Control: private` for a week — the URL is versioned per choice.'
@@ -5415,6 +5702,7 @@ paths:
         required: true
         schema:
           type: string
+          pattern: ^(portrait|wide)$
       requestBody:
         content:
           application/json:
@@ -5434,6 +5722,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
     delete:
       tags:
       - Library
@@ -5456,6 +5748,7 @@ paths:
         required: true
         schema:
           type: string
+          pattern: ^(portrait|wide)$
       responses:
         '200':
           description: Cleared. Null when there is no shared picture either.
@@ -5493,6 +5786,7 @@ paths:
         required: true
         schema:
           type: string
+          pattern: ^(portrait|wide)$
       requestBody:
         content:
           multipart/form-data:
@@ -5547,6 +5841,7 @@ paths:
         required: true
         schema:
           type: string
+          pattern: ^(portrait|wide)$
       - name: source_ref
         in: query
         description: The candidate's `source_ref`.
@@ -5637,6 +5932,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/chains/{id}:
     get:
       tags:
@@ -5659,6 +5958,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Chain'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5686,6 +5987,8 @@ paths:
       responses:
         '204':
           description: Deleted.
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -5732,10 +6035,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RowUpdated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          description: You already have another chain of that name.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/chains/variants:
     get:
       tags:
@@ -5796,6 +6111,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/chains/variants/{id}:
     delete:
       tags:
@@ -5821,6 +6140,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Ok'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -5858,6 +6179,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/chains/variants/{id}/promote:
     post:
       tags:
@@ -5924,6 +6249,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/chains/duplicates:
@@ -6010,6 +6339,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/devices:
     get:
       tags:
@@ -6070,6 +6403,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/equipment:
     get:
       tags:
@@ -6117,6 +6454,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/equipment/{id}:
     delete:
       tags:
@@ -6137,6 +6478,8 @@ paths:
       responses:
         '204':
           description: Deleted.
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -6171,10 +6514,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RowUpdated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          description: You already have other gear of that name.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/bindings:
     get:
       tags:
@@ -6228,6 +6583,10 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/bindings/{id}:
     delete:
       tags:
@@ -6246,6 +6605,8 @@ paths:
       responses:
         '204':
           description: Deleted.
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -6301,6 +6662,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/chains/inbox/box:
     post:
       tags:
@@ -6329,6 +6694,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/chains/inbox/dismiss:
     post:
       tags:
@@ -6349,8 +6718,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Ok'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/device-bindings/{id}:
     delete:
       tags:
@@ -6369,6 +6744,8 @@ paths:
       responses:
         '204':
           description: Deleted.
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -6427,6 +6804,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/rooms/{id}:
     delete:
       tags:
@@ -6494,6 +6875,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/chains/{id}/rooms:
     put:
       tags:
@@ -6530,6 +6915,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/chains/{id}/whats-on:
     get:
       tags:
@@ -6555,6 +6944,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WhatsOn'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -6602,6 +6993,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/chains/{id}/merge:
     post:
       tags:
@@ -6638,6 +7033,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/chains/inbox/moods:
     post:
       tags:
@@ -6662,8 +7061,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MoodsRetired'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/chains/{id}/route:
     put:
       tags:
@@ -6702,6 +7107,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/chains/inbox/spool:
     post:
       tags:
@@ -6729,6 +7138,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/notes:
     get:
       tags:
@@ -6774,6 +7187,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NoteList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -6827,6 +7242,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
       - apiToken:
@@ -6853,6 +7272,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Note'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -6884,6 +7305,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Ok'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -6919,6 +7342,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Revisions'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -6952,10 +7377,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Preview'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           description: The body is not a note — `body_md` missing or not a string.
       security:
@@ -7083,6 +7512,8 @@ paths:
             text/markdown:
               schema:
                 type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
   /api/v1/lines:
@@ -7181,6 +7612,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
       - apiToken:
@@ -7250,6 +7685,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EntityView'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -7282,6 +7719,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Annotations'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -7462,10 +7901,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TidalConfigured'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/amai/settings:
     get:
       tags:
@@ -7539,6 +7984,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/amai/test:
     post:
       tags:
@@ -7710,6 +8159,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/crate/{id}:
     delete:
       tags:
@@ -7730,6 +8183,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CrateRemoved'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -7777,6 +8232,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /admin/ops:
     get:
       tags:
@@ -7824,8 +8283,9 @@ paths:
         required: false
         schema:
           type: integer
+          default: 300
           maximum: 2000
-          minimum: 0
+          minimum: 1
       - name: level
         in: query
         description: '`error` | `warn` | `info` | `debug`, meaning "this and worse".'
@@ -7854,6 +8314,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LogTail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -7912,6 +8374,8 @@ paths:
             text/plain:
               schema:
                 type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -7982,6 +8446,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/sources:
     get:
       tags:
@@ -8034,6 +8502,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/sources/{id}:
     put:
       tags:
@@ -8067,6 +8539,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
     delete:
       tags:
       - Sources
@@ -8082,6 +8558,8 @@ paths:
       responses:
         '204':
           description: Deleted.
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -8128,6 +8606,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
     delete:
       tags:
       - Sources
@@ -8147,6 +8629,8 @@ paths:
       responses:
         '204':
           description: Removed.
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -8235,6 +8719,10 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/connections/{service}:
@@ -8285,6 +8773,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
         '502':
           description: ListenBrainz could not be reached.
           content:
@@ -8356,6 +8848,10 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
         '502':
           description: The service could not be reached.
           content:
@@ -8414,6 +8910,10 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
         '502':
           description: The service could not be reached.
           content:
@@ -8448,6 +8948,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/import/lastfm:
     post:
       tags:
@@ -8472,6 +8976,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/import/file:
     post:
       tags:
@@ -8560,6 +9068,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ImportJob'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -8637,6 +9147,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/import/plex-duplicates:
     get:
       tags:
@@ -8700,6 +9214,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/playlist-targets:
     get:
       tags:
@@ -8774,6 +9292,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
         '501':
           description: TIDAL was named and is not configured on this instance.
           content:
@@ -8840,6 +9362,10 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/saved-playlists/{id}:
     get:
       tags:
@@ -8861,6 +9387,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SavedPlaylistDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -8892,6 +9420,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PlaylistDeleted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -8952,6 +9482,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
         '501':
           description: TIDAL was named and is not configured on this instance.
           content:
@@ -9000,6 +9534,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
     delete:
       tags:
       - Playlists
@@ -9022,8 +9560,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MatchSet'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /admin/everynoise:
     get:
       tags:
@@ -9101,6 +9645,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /admin/everynoise/scrape:
     post:
       tags:
@@ -9151,6 +9699,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /admin/everynoise/cancel:
     post:
       tags:
@@ -9240,6 +9792,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GenreTrajectory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -9380,6 +9934,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/JsonRpcResponse'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
         '429':
           description: The connection's hourly call budget is spent.
           content:
@@ -9460,6 +10018,10 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/mcp/connections/{id}:
     delete:
       tags:
@@ -9484,6 +10046,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/McpRevoked'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -9673,6 +10237,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OAuthError'
+        '415':
+          $ref: '#/components/responses/OAuthInvalidRequest'
+        '422':
+          $ref: '#/components/responses/OAuthInvalidRequest'
       security: []
   /oauth/register:
     post:
@@ -9710,6 +10278,10 @@ paths:
                 $ref: '#/components/schemas/OAuthError'
         '413':
           description: The registration was larger than 32 KiB.
+        '415':
+          $ref: '#/components/responses/OAuthInvalidRequest'
+        '422':
+          $ref: '#/components/responses/OAuthInvalidRequest'
         '429':
           description: Too many registrations from this address in the last hour, or too many clients nothing has connected through yet. `Retry-After` says how long to wait.
           content:
@@ -9838,6 +10410,10 @@ paths:
                 $ref: '#/components/schemas/OAuthError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/OAuthInvalidRequest'
+        '422':
+          $ref: '#/components/responses/OAuthInvalidRequest'
   /api/v1/oauth/deny:
     post:
       tags:
@@ -9872,6 +10448,10 @@ paths:
                 $ref: '#/components/schemas/OAuthError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/OAuthInvalidRequest'
+        '422':
+          $ref: '#/components/responses/OAuthInvalidRequest'
   /api/v1/physical/lookup:
     get:
       tags:
@@ -10146,6 +10726,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GearWear'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -10198,6 +10780,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscogsConfigured'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -10206,6 +10790,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/physical/settings/discogs/test:
     post:
       tags:
@@ -10322,6 +10910,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ShelfDone'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -10330,6 +10920,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - apiToken:
         - write
@@ -10382,6 +10976,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ShelfDone'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -10412,10 +11008,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ShelfDone'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - apiToken:
         - write
@@ -10449,6 +11051,8 @@ paths:
             image/*:
               schema:
                 $ref: '#/components/schemas/Bytes'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -10480,6 +11084,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Shelf'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -10509,6 +11115,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - apiToken:
         - write
@@ -10534,6 +11144,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ShelfEntry'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -10568,6 +11180,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ShelfDone'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -10622,6 +11236,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - apiToken:
         - write
@@ -10692,6 +11310,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - apiToken:
         - write
@@ -10786,6 +11408,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DurationsApplied'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -10794,6 +11418,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/physical/{id}/play:
@@ -10843,6 +11471,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - apiToken:
         - write
@@ -10897,6 +11529,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - apiToken:
         - write
@@ -10939,6 +11575,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Sides'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -10981,6 +11619,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ShelfImages'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -11082,6 +11722,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ImagesFetched'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -11223,6 +11865,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - apiToken:
         - write
@@ -11245,6 +11891,8 @@ paths:
       responses:
         '204':
           description: Removed.
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -11286,6 +11934,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - apiToken:
         - write
@@ -11325,6 +11977,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
         '503':
           description: This database's upgrade to web stations did not complete; FM and DAB presets work.
           content:
@@ -11365,6 +12021,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
         '503':
           description: This database's upgrade to web stations did not complete; FM and DAB presets work.
           content:
@@ -11390,15 +12050,20 @@ paths:
       parameters:
       - name: format
         in: query
-        description: '`m3u` (the default) or `pls`.'
+        description: '`m3u` (the default, also `m3u8`) or `pls`.'
         required: false
         schema:
           type: string
+          default: m3u
+          pattern: ^(m3u|m3u8|pls)?$
       responses:
         '200':
-          description: The list, as an attachment. `audio/x-scpls` for `format=pls`.
+          description: 'The list, as an attachment: `audio/x-mpegurl`, or `audio/x-scpls` for `format=pls`.'
           content:
             audio/x-mpegurl:
+              schema:
+                type: string
+            audio/x-scpls:
               schema:
                 type: string
         '400':
@@ -11478,6 +12143,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TunerStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -11488,6 +12155,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - apiToken:
         - write
@@ -11534,6 +12205,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ScheduleOut'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -11575,6 +12248,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AirLog'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -11603,6 +12278,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AirLogEntry'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -11641,6 +12318,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AirLogEntry'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -11722,6 +12401,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - apiToken:
         - write
@@ -11770,6 +12453,8 @@ paths:
             text/html:
               schema:
                 type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           description: No such user, or they have not switched federation on. Identical answers — anything that told them apart would make this a membership oracle for a private, invite-only instance.
           content:
@@ -11808,6 +12493,8 @@ paths:
           content:
             application/activity+json:
               schema: {}
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           description: No such user, or not discoverable. Identical answers.
           content:
@@ -11907,6 +12594,8 @@ paths:
           content:
             application/activity+json:
               schema: {}
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           description: No such user, or not discoverable. Identical answers.
           content:
@@ -11933,6 +12622,8 @@ paths:
           content:
             application/activity+json:
               schema: {}
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           description: No such user, or not discoverable. Identical answers.
           content:
@@ -12056,6 +12747,10 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/profile/share-all:
@@ -12130,6 +12825,10 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
   /api/v1/patch/decks:
     get:
       tags:
@@ -12197,6 +12896,7 @@ paths:
           type: integer
           format: int64
           maximum: 200
+          minimum: 1
       - name: before
         in: query
         description: |-
@@ -12227,6 +12927,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReelPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -12278,6 +12980,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/patch/requests/{uuid}/settle:
@@ -12337,6 +13043,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/patch/chains/{id}/shared:
@@ -12397,6 +13107,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/patch/deck/{username}:
@@ -12422,6 +13136,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DeckView'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -12458,6 +13174,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Unpatched'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -12495,11 +13213,15 @@ paths:
       parameters:
       - name: days
         in: query
-        description: Days back.
+        description: |-
+          Days back, at most a hundred years. `/api/v1/patch/instance` counts
+          at most 365 of them.
         required: false
         schema:
           type: integer
           format: int64
+          maximum: 36500
+          minimum: 1
       responses:
         '200':
           description: Artists with plays, decks, who, genre, and your own overlap.
@@ -12507,6 +13229,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PatchArtists'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -12559,11 +13283,15 @@ paths:
       parameters:
       - name: days
         in: query
-        description: Days back.
+        description: |-
+          Days back, at most a hundred years. `/api/v1/patch/instance` counts
+          at most 365 of them.
         required: false
         schema:
           type: integer
           format: int64
+          maximum: 36500
+          minimum: 1
       responses:
         '200':
           description: Decks, listens, hours, top artists and daily hours.
@@ -12571,6 +13299,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InstanceView'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -12673,6 +13403,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/patch/dubs:
@@ -12754,6 +13488,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpoolStarted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -12774,6 +13510,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/patch/spool/{uuid}/join:
@@ -12831,6 +13571,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/patch/spool/{uuid}/end:
@@ -12856,6 +13600,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpoolEnded'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -12894,6 +13640,7 @@ paths:
           type: integer
           format: int64
           maximum: 200
+          minimum: 1
       responses:
         '200':
           description: The sittings.
@@ -12901,6 +13648,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpoolHistory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -12942,6 +13691,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpoolDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -13001,6 +13752,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/patch/spools/{uuid}/image:
@@ -13042,6 +13797,8 @@ paths:
         required: false
         schema:
           type: string
+          default: story
+          pattern: ^(story|square|wide)$
       - name: theme
         in: query
         description: '`light` or `dark`. Anything else is the default rather than a 400.'
@@ -13054,6 +13811,8 @@ paths:
         required: false
         schema:
           type: string
+          default: png
+          pattern: ^(png|svg)$
       responses:
         '200':
           description: The card. `X-Tapedeck-Glyph-Coverage` is `partial` when a glyph had to be substituted.
@@ -13144,6 +13903,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/patch/spools/{uuid}/presence:
@@ -13196,6 +13959,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/patch/spools/{uuid}/reoffer:
@@ -13228,6 +13995,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpoolReoffered'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -13281,6 +14050,10 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/patch/captures/{id}:
@@ -13336,6 +14109,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/profile/spool-chain:
@@ -13401,6 +14178,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/patch/artist:
@@ -13432,10 +14213,11 @@ paths:
       parameters:
       - name: name
         in: query
-        description: The artist. Required.
+        description: The artist. Required, and not blank.
         required: true
         schema:
           type: string
+          pattern: \S
       responses:
         '200':
           description: The decks, and your own chains.
@@ -13607,6 +14389,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
       security:
       - sessionCookie: []
   /api/v1/patch/sittings/sent:
@@ -13669,6 +14455,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HandedSittingDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -13701,6 +14489,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SittingWithdrawn'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -13735,6 +14525,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SittingSeen'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
       security:
@@ -13759,6 +14551,11 @@ components:
           - string
           - 'null'
         duration_ms:
+          type:
+          - integer
+          - string
+          - 'null'
+        duration:
           type:
           - integer
           - string
@@ -13897,8 +14694,10 @@ components:
         artist:
           type: string
           description: The track, as it is filed here — not necessarily the record's own names.
+          pattern: \S
         title:
           type: string
+          pattern: \S
         id:
           type: integer
           format: int64
@@ -14482,6 +15281,7 @@ components:
           description: |-
             `http://host:8000`. Empty clears it and switches the sidecar off. No
             scheme is a 400 rather than a guess.
+          pattern: ^\s*$|^\s*https?://
         token:
           type:
           - string
@@ -14886,6 +15686,7 @@ components:
             An `http(s)` URL, or a path on this server such as
             `/api/v1/artists/img/12` or `/api/v1/art/914` — which is how you point
             at your own library through the proxy. Empty clears it.
+          pattern: ^\s*$|^\s*(https?://|/)
     ArtistPage:
       type: object
       description: 'An artist page: your listening of one artist.'
@@ -15334,10 +16135,9 @@ components:
           description: |-
             The listens to move. Required and non-empty; anything not yours is
             skipped.
+          minItems: 1
         offset_seconds:
-          type:
-          - integer
-          - 'null'
+          type: integer
           format: int64
           description: |
             Seconds to move these listens by. Negative moves them earlier.
@@ -15377,6 +16177,7 @@ components:
             type: integer
             format: int64
           description: The captures. Required.
+          minItems: 1
         accept:
           type: boolean
           description: |-
@@ -15883,16 +16684,19 @@ components:
     ClientRegistration:
       type: object
       description: RFC 7591 registration. Open by design.
+      required:
+      - redirect_uris
       properties:
         client_name:
           type:
           - string
           - 'null'
           description: Up to 80 characters. Shown on the consent screen as unverified.
+          maxLength: 80
         redirect_uris:
           type: array
           items:
-            type: string
+            $ref: '#/components/schemas/RedirectUri'
           description: |-
             One to ten, each at most 2,048 bytes. `https`, loopback `http`, or a
             private-use scheme; no fragment.
@@ -16214,6 +17018,7 @@ components:
           type: string
           description: '`open`, `acquired` or `dismissed`.'
           example: acquired
+          pattern: ^(open|acquired|dismissed)$
     CrateStatusSet:
       type: object
       required:
@@ -16286,7 +17091,9 @@ components:
       properties:
         name:
           type: string
-          description: Up to 60 characters; whitespace is collapsed.
+          description: Up to 60 characters; whitespace is collapsed. Not blank.
+          maxLength: 60
+          pattern: \S
         icon:
           type:
           - string
@@ -16310,6 +17117,7 @@ components:
           description: |-
             Name it per device — that is what makes revocation meaningful when a
             phone is lost.
+          pattern: \S
         scopes:
           type: string
           description: |-
@@ -16360,6 +17168,8 @@ components:
       properties:
         username:
           type: string
+          description: Not blank.
+          pattern: \S
         display_name:
           type:
           - string
@@ -17479,7 +18289,7 @@ components:
           type: string
           description: What did not come across, and why.
     EditedListen:
-      oneOf:
+      anyOf:
       - $ref: '#/components/schemas/Listen'
       - $ref: '#/components/schemas/ListenUpdated'
       description: |-
@@ -17663,6 +18473,7 @@ components:
           description: |-
             An email address, sent in the scraper's `User-Agent` so the site's
             owner can reach whoever is fetching. Empty clears it.
+          pattern: ^\s*$|^\s*[^@\s]+@[^.@\s][^@\s]*\.[^@\s]*[^.@\s]\s*$
     EveryNoiseDone:
       type: object
       required:
@@ -17779,8 +18590,10 @@ components:
       properties:
         artist:
           type: string
+          pattern: \S
         title:
           type: string
+          pattern: \S
         album:
           type:
           - string
@@ -17974,8 +18787,10 @@ components:
       properties:
         artist:
           type: string
+          pattern: \S
         title:
           type: string
+          pattern: \S
         plain:
           type:
           - string
@@ -18453,14 +19268,17 @@ components:
         session:
           type: string
           description: The sitting's uuid, from `GET /api/v1/sessions`.
+          pattern: \S
         to:
           type: string
           description: The username to hand it to.
+          pattern: \S
         note:
           type:
           - string
           - 'null'
           description: At most 500 characters.
+          maxLength: 500
         kind:
           type: string
           description: |-
@@ -18802,7 +19620,7 @@ components:
           - 'null'
           description: |-
             IANA region. Required for a Rockbox log whose header says
-            `#TZ/UNKNOWN`.
+            `#TZ/UNKNOWN`; anything that is not a zone is a 400.
           example: Europe/Berlin
     ImportedStations:
       type: object
@@ -19872,10 +20690,12 @@ components:
       properties:
         artist:
           type: string
-          description: The album's artist, as you would submit it.
+          description: The album's artist, as you would submit it. Not blank.
+          pattern: \S
         album:
           type: string
-          description: The album, as you would submit it.
+          description: The album, as you would submit it. Not blank.
+          pattern: \S
         file:
           type: string
           format: binary
@@ -19903,11 +20723,14 @@ components:
       required:
       - artist
       - title
+      - source
       properties:
         artist:
           type: string
+          pattern: \S
         title:
           type: string
+          pattern: \S
         album:
           type:
           - string
@@ -19924,9 +20747,7 @@ components:
           - string
           - 'null'
         source:
-          type:
-          - string
-          - 'null'
+          type: string
           description: |-
             Whose words these are, and **required**.
 
@@ -19943,6 +20764,7 @@ components:
             about a field name instead of the reason, which is the trap
             `additional_info` already documents. The requirement is unchanged; only
             the answer is legible.
+          pattern: \S
     LibraryLyricsStored:
       type: object
       description: What became of words a player offered.
@@ -20580,8 +21402,12 @@ components:
       properties:
         level:
           type: string
-          description: An `EnvFilter` directive — a level, or per-target levels.
-          example: tapedeck=debug,info
+          description: |-
+            One level for everything: `trace`, `debug`, `info`, `warn` or `error`,
+            in any case. Per-target directives are not taken here; they belong in
+            `RUST_LOG` at startup.
+          example: debug
+          pattern: ^(trace|debug|info|warn|error)$
     LogTail:
       type: object
       description: The newest matching lines of one log file.
@@ -21303,6 +22129,7 @@ components:
             type: integer
             format: int64
           description: Two or more session ids. The earliest survives.
+          minItems: 2
     Merged:
       oneOf:
       - $ref: '#/components/schemas/OneSession'
@@ -21950,8 +22777,10 @@ components:
           type: string
           description: '`artist`, `album` or `track`.'
           example: album
+          pattern: ^(artist|album|track)$
         artist:
           type: string
+          pattern: \S
         name:
           type:
           - string
@@ -21974,6 +22803,7 @@ components:
             **Required.** What in *your own* listening prompted the suggestion. A
             recommendation with no grounding in the history is free association,
             and is refused.
+          pattern: \S
     NewDub:
       type: object
       description: A record passed to somebody you are patched with, filed in their crate.
@@ -21989,6 +22819,7 @@ components:
         kind:
           type: string
           description: '`artist`, `album` or `track`.'
+          pattern: ^(artist|album|track)$
         artist:
           type: string
         name:
@@ -22007,6 +22838,7 @@ components:
         because:
           type: string
           description: '**Required** — what in *their* listening prompted this.'
+          pattern: \S
     NewMcpConnection:
       type: object
       properties:
@@ -22022,8 +22854,10 @@ components:
           - 'null'
           description: |-
             Space- or comma-separated grants. Anything unrecognised is dropped
-            rather than stored. Omitted means the default read grants.
+            rather than stored, and at least one must be left. Omitted means the
+            default read grants.
           example: listening:read library:read
+          pattern: (^|[\s,])(listening:read|library:read|playlists:write|playlists:push|loves:write|notes:write|crate:write|gear:write)($|[\s,])
     NewPreset:
       type: object
       required:
@@ -22036,6 +22870,7 @@ components:
         band:
           type: string
           description: '`fm` or `dab` — which you listen to it on.'
+          pattern: ^(fm|dab)$
         dial:
           type:
           - string
@@ -22058,10 +22893,13 @@ components:
           description: |-
             `vinyl`, `cassette`, `cd` or `sacd`. A **disc has no sides**: its
             tracklist is one numbered unit per disc.
+          pattern: ^(vinyl|cassette|cd|sacd)$
         artist:
           type: string
+          pattern: \S
         title:
           type: string
+          pattern: \S
         year:
           type:
           - integer
@@ -22192,7 +23030,9 @@ components:
           type: string
           description: |-
             `http://` or `https://`: the stream itself, or a `.pls` or `.m3u`
-            that names it — the tuner follows one.
+            that names it — the tuner follows one. At most 2048 characters.
+          maxLength: 2048
+          pattern: ^https?://
         homepage:
           type:
           - string
@@ -22757,8 +23597,10 @@ components:
             Scores suggestion's `key`); or `artist` (key: the artist's name) —
             everything they are credited on. Broadest first, most specific wins:
             artist, then album, then piece.
+          pattern: ^(work|album|artist)$
         target_key:
           type: string
+          pattern: \S
         facet:
           type: string
           description: |-
@@ -23862,13 +24704,15 @@ components:
           description: From `/api/v1/playlist-targets`.
         name:
           type: string
-          description: Trimmed, and truncated to 120 characters.
+          description: Trimmed, and truncated to 120 characters. Not blank.
+          pattern: \S
         tracks:
           type: array
           items:
             $ref: '#/components/schemas/PlaylistTrack'
           description: In playlist order.
           maxItems: 100
+          minItems: 1
     PlaylistPushed:
       type: object
       description: What was made, and **every track that did not land**, with why.
@@ -23934,6 +24778,8 @@ components:
       properties:
         name:
           type: string
+          description: Not blank.
+          pattern: \S
         description:
           type:
           - string
@@ -23943,6 +24789,7 @@ components:
           items:
             $ref: '#/components/schemas/SavedPlaylistTrack'
           description: In playlist order. At least one.
+          minItems: 1
     PlaylistTrack:
       type: object
       description: |-
@@ -24175,6 +25022,7 @@ components:
         credit_primary:
           type: string
           description: 'Who a classical listen is filed under when MusicBrainz names both the performers and the work''s composer: `performer` (the default) or `composer`. Only reorders who is credited; changing it re-files the MusicBrainz-credited listens in the background.'
+          pattern: ^(performer|composer)$
         split_classical:
           type: boolean
           description: Keep classical out of Top Charts and rank it in the Classical tab instead. `true` when unset. Statistics, Dashboard and Reports always count everything.
@@ -24629,9 +25477,7 @@ components:
       - enabled
       properties:
         enabled:
-          type:
-          - boolean
-          - 'null'
+          type: boolean
           description: |-
             **Required** — a body that does not say true or false explicitly is a
             400, never read as either.
@@ -24880,7 +25726,8 @@ components:
           format: int32
           description: 1–12.
           default: 3
-          minimum: 0
+          maximum: 12
+          minimum: 1
         attach_chain:
           type: boolean
           description: File radio listens under `chain_id`.
@@ -25403,7 +26250,7 @@ components:
           format: int64
           description: |-
             Gap in seconds that starts a new session: 1800 (the 30 minutes the live
-            assigner uses) by default, clamped to between a minute and a day.
+            assigner uses) by default, between a minute and a day.
           default: 1800
           maximum: 86400
           minimum: 60
@@ -25496,6 +26343,12 @@ components:
           - integer
           - 'null'
           format: int64
+    RedirectUri:
+      type: string
+      examples:
+      - https://client.example/callback
+      maxLength: 2048
+      pattern: ^[A-Za-z][A-Za-z0-9+.-]*:[!"$-~]+$
     Rediscovery:
       type: object
       description: Five lists — seven, now — all built from your own history.
@@ -25793,11 +26646,11 @@ components:
     RemovePlexDuplicates:
       type: object
       description: 'What to remove: the preview''s count, said back.'
+      required:
+      - copies
       properties:
         copies:
-          type:
-          - integer
-          - 'null'
+          type: integer
           description: |-
             `copies` from the preview. **Required** — this deletes listens, so
             an empty body is refused rather than read as "all of them".
@@ -25805,11 +26658,11 @@ components:
     RemoveSpotifyDuplicates:
       type: object
       description: 'What to remove: the preview''s count, said back.'
+      required:
+      - copies
       properties:
         copies:
-          type:
-          - integer
-          - 'null'
+          type: integer
           description: |-
             `copies` from the preview. **Required** — this deletes listens, so
             an empty body is refused rather than read as "all of them".
@@ -25952,8 +26805,10 @@ components:
       properties:
         artist:
           type: string
+          pattern: \S
         album:
           type: string
+          pattern: \S
     Revision:
       type: object
       required:
@@ -26342,12 +27197,14 @@ components:
             type: string
             description: |-
               Markdown. `[[track:…]]`, `[[album:…]]`, `[[artist:…]]`, `[[gear:…]]` and
-              `[[line:12]]` shortcodes resolve against your own history.
+              `[[line:12]]` shortcodes resolve against your own history. Not blank.
+            pattern: \S
           visibility:
             type:
             - string
             - 'null'
-            description: '`private` by default.'
+            description: '`private` (the default), `patched` or `public`.'
+            pattern: ^(private|patched|public)$
       description: A note's target, flattened alongside its body.
     SaveRouteRequest:
       type: object
@@ -26369,6 +27226,7 @@ components:
             `rewrite`: every play ever logged here is read through the new route.
             Required: on an endpoint that can move every hour of a chain, "which
             one" must never be a default.
+          pattern: ^(keep|rewrite)$
     SavedPlaylist:
       type: object
       required:
@@ -28323,6 +29181,7 @@ components:
           - string
           - 'null'
           description: Required unless `id` is given.
+          pattern: ^(plex|navidrome|jellyfin|emby|roon)$
         id:
           type:
           - integer
@@ -28452,7 +29311,8 @@ components:
           - 'null'
           description: |-
             `plex`, `navidrome`, `jellyfin`, `emby` or `roon`. Required on create
-            and ignored afterwards; a source cannot change kind.
+            and ignored afterwards; a source cannot change kind. Not a published
+            pattern: this body is also the `PUT`'s, which reads no kind at all.
         label:
           type:
           - string
@@ -29068,6 +29928,8 @@ components:
           items:
             type: string
           description: Names of people in the room with no account here. Replaces the list.
+      additionalProperties: false
+      minProperties: 1
     SpoolEnded:
       type: object
       required:
@@ -29237,14 +30099,15 @@ components:
           description: When they left, or `None` for stayed to the end.
     SpoolMembers:
       type: object
+      required:
+      - with
       properties:
         with:
-          type:
-          - array
-          - 'null'
+          type: array
           items:
             type: string
-          description: Usernames to add. Required.
+          description: Usernames to add. Required, and at least one.
+          minItems: 1
         present_from:
           type:
           - integer
@@ -29350,6 +30213,7 @@ components:
       description: |-
         When you were in the room. An absent field is left alone; `null` clears
         it.
+        Send at least one of the two, and no other field.
       properties:
         present_from:
           type:
@@ -29361,6 +30225,8 @@ components:
           - integer
           - 'null'
           format: int64
+      additionalProperties: false
+      minProperties: 1
     SpoolReoffered:
       type: object
       description: Where a re-offered sitting's plays went.
@@ -30152,6 +31018,7 @@ components:
           - string
           - 'null'
           description: '`track`/`recording`, `album`/`release` or `artist`.'
+          pattern: ^(track|recording|song|album|release|artist)$
         name:
           type:
           - string
@@ -31123,6 +31990,7 @@ components:
           description: |-
             Must be an `http(s)` URL. A relative value is refused with 400 — only
             the upload endpoint may write a path this server serves.
+          pattern: ^https?://
     UpdateRoomRequest:
       type: object
       properties:
@@ -31130,7 +31998,11 @@ components:
           type:
           - string
           - 'null'
-          description: A new name. Absent leaves it; a built-in room cannot be renamed.
+          description: |-
+            A new name, as for a new room. Absent leaves it; a built-in room
+            cannot be renamed.
+          maxLength: 60
+          pattern: \S
         icon:
           type:
           - string
@@ -31162,6 +32034,19 @@ components:
           type:
           - string
           - 'null'
+          description: |-
+            A hand correction: the recording this listen really was. Checked
+            against the listen when it changes — an id whose recording MusicBrainz
+            titles differently (case, accents, a version suffix or a featuring
+            credit aside) is a 409 naming that song, unless `confirm_mismatch` is
+            set. An id Tapedeck cannot look up (no cache, no mirror, no MusicBrainz
+            contact) is taken as sent. Must be a MusicBrainz id: anything else is a
+            400.
+        confirm_mismatch:
+          type: boolean
+          description: |-
+            `true` keeps an `mbid_recording` that names another song: the answer to
+            this endpoint's 409, once a person has looked. Absent means `false`.
         mbid_release:
           type:
           - string
@@ -31748,6 +32633,15 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+    OAuthInvalidRequest:
+      description: 'The request could not be read: a parameter that does not parse, a body sent without the `Content-Type` this operation reads, or one that does not fit its schema. `error` is `invalid_request`.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/OAuthError'
+          example:
+            error: invalid_request
+            error_description: 'Failed to deserialize query string: missing field `redirect_uri`'
     Unauthorized:
       description: |-
         No valid session cookie or token. Also returned when a *token* is
@@ -31760,6 +32654,23 @@ components:
           example:
             code: 401
             error: Authentication required. Log in to access this endpoint.
+    UnprocessableEntity:
+      description: |-
+        The body parsed but does not fit the schema: a field missing or of the
+        wrong type.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    UnsupportedMediaType:
+      description: The body was sent without the `Content-Type` this operation reads.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: 415
+            error: 'Expected request with `Content-Type: application/json`'
   securitySchemes:
     apiToken:
       type: apiKey
