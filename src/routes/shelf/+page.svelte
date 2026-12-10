@@ -330,7 +330,7 @@
 	<div class="wrap center">
 		<h2 class="h2 on-dark cta-h">Put a side on. Tapedeck will keep the count.</h2>
 		<div class="btn-row center mt">
-			<a class="btn accent-btn" href="/install/">Install it</a>
+			<a class="btn accent-btn" href="https://docs.tapedeck.cc/install/" target="_blank" rel="noopener">Install it</a>
 			<a class="btn outline-btn" href="https://codeberg.org/abksh/tapedeck" rel="noopener">Get the source</a>
 		</div>
 	</div>
@@ -395,7 +395,7 @@
 		margin-bottom: 16px;
 	}
 	.player {
-		border-radius: 32px;
+		border-radius: var(--radius-lg);
 		padding: 30px;
 		background: var(--color-neutral-900);
 		box-shadow: var(--shadow-lg);
@@ -461,13 +461,13 @@
 
 	.shell {
 		width: 290px;
-		border-radius: 18px;
+		border-radius: var(--radius-md);
 		padding: 14px;
 		background: #211f1a;
 		border: 1.5px solid var(--color-accent-600);
 	}
 	.label {
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		padding: 16px 14px;
 		background: #f5ead8;
 		display: flex;
@@ -486,7 +486,7 @@
 	.well {
 		position: relative;
 		margin-top: 14px;
-		border-radius: 14px;
+		border-radius: var(--radius-md);
 		padding: 20px 16px;
 		background: #191712;
 		display: flex;
@@ -516,7 +516,7 @@
 		gap: 9px;
 		margin-top: 14px;
 		padding: 7px 13px;
-		border-radius: 999px;
+		border-radius: var(--radius-md);
 		background: #191712;
 		border: 1px solid #3a352c;
 	}
@@ -587,7 +587,7 @@
 		font-family: var(--font-heading);
 		font-size: 14px;
 		padding: 12px;
-		border-radius: 999px;
+		border-radius: var(--radius-md);
 		border: none;
 		background: var(--color-accent);
 		color: var(--color-neutral-900);
@@ -605,7 +605,7 @@
 	/* ── side break panel ─────────────────────────────── */
 	.sidepanel {
 		padding: 26px 28px;
-		border-radius: 28px;
+		border-radius: var(--radius-lg);
 		background: var(--color-neutral-100);
 		border: 1px solid var(--color-divider);
 		align-self: start;
@@ -632,7 +632,7 @@
 	}
 	.prov {
 		padding: 30px 34px;
-		border-radius: 30px;
+		border-radius: var(--radius-lg);
 		background: var(--td-band-2-card);
 		border: 1px solid var(--td-band-2-edge);
 	}

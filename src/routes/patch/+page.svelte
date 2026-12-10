@@ -188,7 +188,7 @@
 	<div class="wrap center">
 		<h2 class="h2 on-dark cta-h">Run one instance. Bring the household onto it.</h2>
 		<div class="btn-row center mt">
-			<a class="btn accent-btn" href="/install/">Install it</a>
+			<a class="btn accent-btn" href="https://docs.tapedeck.cc/install/" target="_blank" rel="noopener">Install it</a>
 			<a class="btn outline-btn" href="https://codeberg.org/abksh/tapedeck" rel="noopener">Get the source</a>
 		</div>
 	</div>
@@ -246,7 +246,7 @@
 		align-items: start;
 	}
 	.reel {
-		border-radius: 30px;
+		border-radius: var(--radius-lg);
 		padding: 26px 28px;
 		background: var(--color-neutral-900);
 		color: var(--td-ink);
@@ -277,7 +277,7 @@
 		align-items: center;
 		gap: 14px;
 		padding: 12px 14px;
-		border-radius: 18px;
+		border-radius: var(--radius-md);
 		background: #2a2721;
 	}
 	.avatar {
@@ -321,7 +321,7 @@
 	/* ── the two switches ─────────────────────────────── */
 	.switches-card {
 		padding: 24px 26px;
-		border-radius: 28px;
+		border-radius: var(--radius-lg);
 		background: var(--color-surface);
 	}
 	.switches-h {
@@ -343,7 +343,7 @@
 		font: inherit;
 		text-align: left;
 		padding: 14px 16px;
-		border-radius: 20px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--color-divider);
 		color: inherit;
 	}
@@ -377,7 +377,7 @@
 	.verdict {
 		margin-top: 16px;
 		padding: 14px 16px;
-		border-radius: 18px;
+		border-radius: var(--radius-md);
 		background: var(--td-band-2);
 		font-size: 13.5px;
 		color: var(--td-band-2-ink);
@@ -392,7 +392,7 @@
 	/* ── federation vocabulary ────────────────────────── */
 	.vocab {
 		padding: 28px 30px;
-		border-radius: 28px;
+		border-radius: var(--radius-lg);
 		background: var(--color-neutral-900);
 		color: var(--td-ink-2);
 		font-size: 14px;
@@ -413,7 +413,7 @@
 		font-size: 0.9em;
 		background: #332f27;
 		padding: 2px 7px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 	}
 
 	@media (max-width: 860px) {

@@ -270,7 +270,7 @@
 				<a class="btn btn-secondary" href="https://codeberg.org/abksh/tapedeck" rel="noopener"
 					>Get the source</a
 				>
-				<a class="btn btn-ghost" href="/install/">Install in five minutes →</a>
+				<a class="btn btn-ghost" href="https://docs.tapedeck.cc/install/" target="_blank" rel="noopener">Install in five minutes →</a>
 			</div>
 			<div class="stats">
 				<div><div class="stat-n">837</div><div class="stat-l">tests, SQLite build</div></div>
@@ -1188,14 +1188,14 @@
 				run and it walks you through creating the admin account.
 			</p>
 			<div class="cta-row">
-				<a class="btn accent-btn big" href="/install/">Install the package</a>
+				<a class="btn accent-btn big" href="https://docs.tapedeck.cc/install/" target="_blank" rel="noopener">Install the package</a>
 				<a class="btn outline big" href="/demo/">Open the live demo</a>
-				<a class="btn outline big" href="/docs/">Quickstart &amp; API</a>
+				<a class="btn outline big" href="https://docs.tapedeck.cc/" target="_blank" rel="noopener">Quickstart &amp; API</a>
 			</div>
 			<p class="fine light">
 				Packaged for openSUSE, Fedora, Debian, Ubuntu and Arch; anywhere else,
 				<a href="https://codeberg.org/abksh/tapedeck" rel="noopener">build it from source</a> with
-				Rust 1.88+ and Bun — or <a href="/install/#docker">run the container</a>, for SQLite or for
+				Rust 1.88+ and Bun — or <a href="https://docs.tapedeck.cc/install/docker/" target="_blank" rel="noopener">run the container</a>, for SQLite or for
 				Postgres.
 				<strong class="ink-2">512 MB of RAM and four ARM cores</strong> is the whole hardware
 				requirement — not an estimate, but what demo.tapedeck.cc runs the real binary on: a
@@ -1393,7 +1393,7 @@
 		font-size: 0.9em;
 		background: var(--color-neutral-200);
 		padding: 2px 7px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 	}
 	.btn.big {
 		padding: 12px 22px;
@@ -1503,7 +1503,7 @@
 
 	/* ── the deck ─────────────────────────────────────── */
 	.deck {
-		border-radius: 34px;
+		border-radius: var(--radius-lg);
 		padding: 26px;
 		background: var(--color-neutral-900);
 		box-shadow: var(--shadow-lg);
@@ -1540,13 +1540,13 @@
 		align-items: start;
 	}
 	.shell {
-		border-radius: 18px;
+		border-radius: var(--radius-md);
 		padding: 13px;
 		background: #211f1a;
 		border: 1.5px solid var(--color-accent-600);
 	}
 	.label {
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		padding: 15px 13px;
 		background: #f5ead8;
 		display: flex;
@@ -1565,7 +1565,7 @@
 	.well {
 		position: relative;
 		margin-top: 13px;
-		border-radius: 14px;
+		border-radius: var(--radius-md);
 		padding: 18px 14px;
 		background: #191712;
 		display: flex;
@@ -1636,7 +1636,7 @@
 		align-items: center;
 		gap: 9px;
 		padding: 7px 13px;
-		border-radius: 999px;
+		border-radius: var(--radius-md);
 		background: #191712;
 		border: 1px solid #3a352c;
 		white-space: nowrap;
@@ -1694,7 +1694,7 @@
 		font-family: var(--font-heading);
 		font-size: 14px;
 		padding: 11px;
-		border-radius: 999px;
+		border-radius: var(--radius-md);
 		border: none;
 		background: var(--color-accent);
 		color: var(--color-neutral-900);
@@ -1708,7 +1708,7 @@
 		font: inherit;
 		font-size: 13px;
 		padding: 11px 18px;
-		border-radius: 999px;
+		border-radius: var(--radius-md);
 		border: 1px solid #4a4438;
 		background: transparent;
 		color: var(--td-ink-2);
@@ -1759,7 +1759,7 @@
 		flex: 1;
 		min-width: 96px;
 		padding: 10px 12px;
-		border-radius: 14px;
+		border-radius: var(--radius-md);
 		border: 1px solid #4a4438;
 	}
 	.step-kind {
@@ -1813,7 +1813,7 @@
 		gap: 16px;
 		align-items: flex-start;
 		padding: 18px 20px;
-		border-radius: 22px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--color-divider);
 		font: inherit;
 		color: inherit;
@@ -1842,7 +1842,7 @@
 	.payload {
 		margin-top: 18px;
 		padding: 20px 22px;
-		border-radius: 22px;
+		border-radius: var(--radius-md);
 		background: var(--color-neutral-900);
 		color: var(--td-ink-2);
 	}
@@ -1896,7 +1896,7 @@
 		margin-top: 0;
 	}
 	.panel-dark {
-		border-radius: 30px;
+		border-radius: var(--radius-lg);
 		padding: 26px;
 		background: #2a2721;
 		border: 1px solid #3f3a31;
@@ -1972,7 +1972,7 @@
 		align-items: center;
 		gap: 12px;
 		padding: 9px 12px;
-		border-radius: 14px;
+		border-radius: var(--radius-md);
 	}
 	.side-no {
 		font-size: 11px;
@@ -2008,7 +2008,7 @@
 		margin-top: 38px;
 		display: grid;
 		grid-template-columns: 44px minmax(0, 1fr) minmax(0, 300px);
-		border-radius: 30px;
+		border-radius: var(--radius-lg);
 		overflow: hidden;
 		background: #100f0d;
 		border: 1px solid #2b2721;
@@ -2107,7 +2107,7 @@
 		font-family: var(--font-heading);
 		font-size: 14px;
 		padding: 11px 20px;
-		border-radius: 999px;
+		border-radius: var(--radius-md);
 	}
 	.quote {
 		border: none;
@@ -2121,7 +2121,7 @@
 	}
 	.chip {
 		padding: 8px 14px;
-		border-radius: 999px;
+		border-radius: var(--radius-sm);
 		background: #1c1a16;
 		font-size: 11.5px;
 		color: var(--color-neutral-500);
@@ -2172,7 +2172,7 @@
 		align-items: center;
 		gap: 12px;
 		padding: 8px 12px;
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 	}
 	.ro-no {
 		font-size: 11px;
@@ -2205,7 +2205,7 @@
 	}
 	.rom-panel {
 		margin-top: 34px;
-		border-radius: 30px;
+		border-radius: var(--radius-lg);
 		background: #100f0d;
 		border: 1px solid #2b2721;
 		padding: 26px 30px 34px;
@@ -2225,7 +2225,7 @@
 	}
 	.rom-views {
 		padding: 4px;
-		border-radius: 999px;
+		border-radius: var(--radius-md);
 		background: #0b0a09;
 		border: 1px solid #2b2721;
 	}
@@ -2236,7 +2236,7 @@
 		font-family: var(--font-heading);
 		font-size: 13px;
 		padding: 9px 16px;
-		border-radius: 999px;
+		border-radius: var(--radius-sm);
 		border: 1px solid transparent;
 		background: transparent;
 		color: var(--color-neutral-500);
@@ -2337,7 +2337,7 @@
 	}
 	.rom-styles,
 	.rom-twelve {
-		border-radius: 26px;
+		border-radius: var(--radius-lg);
 		background: #100f0d;
 		border: 1px solid #2b2721;
 		padding: 24px 26px;
@@ -2362,7 +2362,7 @@
 		font: inherit;
 		font-size: 12px;
 		padding: 8px 15px;
-		border-radius: 999px;
+		border-radius: var(--radius-md);
 		border: 1px solid #3a352c;
 		background: transparent;
 		color: var(--td-ink);
@@ -2388,7 +2388,7 @@
 		flex: none;
 		font-size: 10.5px;
 		padding: 4px 9px;
-		border-radius: 999px;
+		border-radius: var(--radius-sm);
 		background: #241f19;
 		color: var(--color-neutral-500);
 	}
@@ -2423,7 +2423,7 @@
 	.rom-chip {
 		font-size: 12px;
 		padding: 7px 13px;
-		border-radius: 999px;
+		border-radius: var(--radius-sm);
 		background: #1c1a16;
 		color: var(--td-ink-2);
 	}
@@ -2488,7 +2488,7 @@
 	}
 	.heat > div {
 		height: 18px;
-		border-radius: 5px;
+		border-radius: var(--radius-sm);
 	}
 	.legend {
 		display: flex;
@@ -2558,7 +2558,7 @@
 		position: relative;
 		margin-top: 20px;
 		aspect-ratio: 4/3;
-		border-radius: 26px;
+		border-radius: var(--radius-lg);
 		background: var(--color-neutral-100);
 		border: 1px solid var(--color-divider);
 		overflow: hidden;
@@ -2608,7 +2608,7 @@
 	.readout {
 		margin-top: 14px;
 		padding: 14px 18px;
-		border-radius: 20px;
+		border-radius: var(--radius-md);
 		background: var(--color-neutral-100);
 		border: 1px solid var(--color-divider);
 	}
@@ -2623,7 +2623,7 @@
 	.caution {
 		margin-top: 12px;
 		padding: 14px 18px;
-		border-radius: 20px;
+		border-radius: var(--radius-md);
 		background: var(--color-accent-100);
 		border: 1px solid var(--color-accent-300);
 		font-size: 12.5px;
@@ -2644,14 +2644,14 @@
 		font: inherit;
 		font-size: 13px;
 		padding: 7px 15px;
-		border-radius: 999px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--color-divider);
 	}
 	.lab {
 		position: relative;
 		margin-top: 16px;
 		aspect-ratio: 4/3;
-		border-radius: 26px;
+		border-radius: var(--radius-lg);
 		background: var(--color-neutral-900);
 		overflow: hidden;
 	}
@@ -2693,14 +2693,14 @@
 		min-height: 132px;
 		font-size: 14px;
 		line-height: 1.6;
-		border-radius: 20px;
+		border-radius: var(--radius-md);
 		background: var(--color-neutral-100);
 		width: 100%;
 	}
 	.note-render {
 		margin-top: 8px;
 		padding: 18px 20px;
-		border-radius: 22px;
+		border-radius: var(--radius-md);
 		background: var(--color-neutral-100);
 		border: 1px solid var(--color-divider);
 		font-size: 15px;
@@ -2710,7 +2710,7 @@
 		background: var(--color-accent-100);
 		color: var(--color-accent-800);
 		padding: 1px 8px;
-		border-radius: 999px;
+		border-radius: var(--radius-sm);
 		white-space: nowrap;
 	}
 	.wl-miss {
@@ -2739,7 +2739,7 @@
 		font: inherit;
 		text-align: left;
 		padding: 10px 14px;
-		border-radius: 16px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--color-divider);
 	}
 	.sw-track {
@@ -2802,7 +2802,7 @@
 	}
 	.caveat {
 		padding: 22px 24px;
-		border-radius: 24px;
+		border-radius: var(--radius-lg);
 		background: var(--td-band-2-card);
 		border: 1px solid var(--td-band-2-edge);
 	}
@@ -2821,7 +2821,7 @@
 
 	/* ── get it ───────────────────────────────────────── */
 	.term {
-		border-radius: 26px;
+		border-radius: var(--radius-lg);
 		padding: 24px 26px;
 		background: #23211c;
 		border: 1px solid #3a352c;

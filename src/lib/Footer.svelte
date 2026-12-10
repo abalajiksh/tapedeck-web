@@ -7,8 +7,9 @@
 		<a href="/patch/">Patch</a>
 		<a href="/plugins/">Plugins</a>
 		<a href="/quality/">Tested</a>
-		<a href="/install/">Install</a>
-		<a href="/docs/">Docs</a>
+		<a href="https://docs.tapedeck.cc/install/" target="_blank" rel="noopener">Install</a>
+		<a href="https://docs.tapedeck.cc/" target="_blank" rel="noopener">Docs</a>
+		<a href="https://docs.tapedeck.cc/api/" target="_blank" rel="noopener">API</a>
 		<a href="/demo/">Demo</a>
 		<span class="credit"
 			>Built on MusicBrainz, ListenBrainz, Every Noise at Once, LRCLIB and Discogs.</span

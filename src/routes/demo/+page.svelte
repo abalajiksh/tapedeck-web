@@ -146,9 +146,9 @@
 			creating the admin account — there is no token to copy out of a console.
 		</p>
 		<div class="cta-row">
-			<a class="btn accent-btn big" href="/install/">Install it</a>
+			<a class="btn accent-btn big" href="https://docs.tapedeck.cc/install/" target="_blank" rel="noopener">Install it</a>
 			<a class="btn outline big" href="/features/">Every feature, in depth</a>
-			<a class="btn outline big" href="/docs/">Quickstart &amp; API</a>
+			<a class="btn outline big" href="https://docs.tapedeck.cc/" target="_blank" rel="noopener">Quickstart &amp; API</a>
 		</div>
 	</div>
 </section>
@@ -241,7 +241,7 @@
 		font-size: 12px;
 		line-height: 1;
 		padding: 8px 14px;
-		border-radius: 999px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--color-divider);
 		background: var(--color-bg);
 		color: var(--color-text);

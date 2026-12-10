@@ -710,7 +710,7 @@
 		<div class="btn-row center mt">
 			<a class="btn accent-btn" href="/shelf/">The Shelf</a>
 			<a class="btn outline-btn" href="/patch/">Patch</a>
-			<a class="btn outline-btn" href="/docs/">Docs &amp; API</a>
+			<a class="btn outline-btn" href="https://docs.tapedeck.cc/" target="_blank" rel="noopener">Docs &amp; API</a>
 		</div>
 	</div>
 </section>
@@ -750,7 +750,7 @@
 		font-size: 0.9em;
 		background: var(--color-neutral-200);
 		padding: 2px 7px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 	}
 	.band.dark code {
 		background: #332f27;
@@ -766,7 +766,7 @@
 	}
 	.src-panel {
 		padding: 30px 34px;
-		border-radius: 28px;
+		border-radius: var(--radius-lg);
 		background: var(--color-surface);
 	}
 	.src-head {
@@ -789,7 +789,7 @@
 		display: flex;
 		gap: 14px;
 		padding: 13px 18px;
-		border-radius: 18px;
+		border-radius: var(--radius-md);
 		background: var(--color-neutral-100);
 		border: 1px solid var(--color-divider);
 	}
@@ -814,7 +814,7 @@
 		flex-direction: column;
 		gap: 14px;
 		padding: 26px;
-		border-radius: 26px;
+		border-radius: var(--radius-lg);
 		background: var(--color-bg);
 		border: 1px solid var(--color-divider);
 	}
@@ -852,7 +852,7 @@
 	.today {
 		margin-top: 22px;
 		padding: 26px 30px;
-		border-radius: 26px;
+		border-radius: var(--radius-lg);
 		background: var(--color-bg);
 		border: 1px solid var(--color-divider);
 		border-left: 3px solid var(--color-accent);
@@ -915,7 +915,7 @@
 	}
 	.scorecard {
 		padding: 30px;
-		border-radius: 28px;
+		border-radius: var(--radius-lg);
 		background: #2a2721;
 		border: 1px solid #3f3a31;
 	}
@@ -969,7 +969,7 @@
 	.callout {
 		margin-top: 22px;
 		padding: 26px 30px;
-		border-radius: 26px;
+		border-radius: var(--radius-lg);
 		background: var(--color-surface);
 		border: 1px solid var(--color-divider);
 		border-left: 3px solid var(--color-accent);

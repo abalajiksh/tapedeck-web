@@ -143,7 +143,6 @@ which is why this uses `@sveltejs/adapter-static` rather than
 
 ```
 plugins/            the plugin registry — one folder per plugin
-spec/               openapi.yaml, synced from the app repo on each release tag
 src/
   fonts.css         self-hosted @font-face rules
   app.css           the Organic design system, verbatim
@@ -152,7 +151,7 @@ src/
   app.html          shell; resolves the theme before first paint
   lib/              components, the plugin loader, page copy
   routes/           one folder per page
-static/             favicon, Cloudflare `_headers`
+static/             favicon, Cloudflare `_headers` and `_redirects`, installer scripts
 wrangler.jsonc      tells wrangler that build/ is the asset directory
 ```
 
@@ -174,57 +173,19 @@ here and every merged plugin PR refreshes it. If you tag a release on Codeberg
 and want the site to follow without a commit here, trigger a rebuild of the
 Cloudflare project from the release pipeline.
 
-### The install page
+### Install, Docs and the API reference
 
-`/install/` lists the Linux packages the
-[openSUSE Build Service project `home:abksh:tapedeck`](https://build.opensuse.org/package/show/home:abksh:tapedeck/tapedeck)
-publishes, with the repository-setup commands for each distribution. The data
-is in `src/lib/installData.js`, and it is **hand-maintained**: the
-`obs-release` Jenkins job publishes each release tag to OBS, but nothing tells
-this site when a repository is added or dropped. When `packaging/obs/` in the
-app repo gains or loses a target, change it here too. The
-[download tree](https://download.opensuse.org/repositories/home:/abksh:/tapedeck/)
-is what to check it against.
+These live on the docs site, **[docs.tapedeck.cc](https://docs.tapedeck.cc/)**,
+built from its own repository. This site only links to them, in a new tab:
+`/install/`, `/docs/` and `/api/` redirect there (`static/_redirects`), so old
+links keep working. Nothing here follows a Tapedeck release any more; the
+`tapedeck-spec-sync` Jenkins job writes the OpenAPI spec to the docs repo.
 
-Nothing on the page names a version, so a release needs no change here. The
-signing-key fingerprint is the `home:abksh` project key's, which every
-repository shares; if OBS ever regenerates it, the Arch commands pin the old
-one and have to change with it.
-
-### The API reference
-
-`/api/` renders `spec/openapi.yaml` — 314 operations across 245 paths as of
-v0.126.2, one page per tag, every one prerendered. `src/lib/openapi.server.js`
-parses it at build time; it is a `.server.js` so neither `yaml` nor 800KB of
-spec text reaches the browser.
-
-**The spec is a copy, and it is machine-written.** Since v0.119.0 the app
-generates it with [utoipa](https://github.com/juhaku/utoipa) from the handlers'
-own Rust types. The committed snapshot lives at the root of the
-[application repo](https://codeberg.org/abksh/tapedeck), and the
-`tapedeck-spec-sync` Jenkins job copies it here on every release tag — that
-push is what makes Cloudflare rebuild. Don't hand-edit it; the next release
-overwrites it. See [`spec/README.md`](spec/README.md) for why it is vendored
-rather than fetched at build time, and how to refresh it by hand.
-
-The page reports the spec's own `info.version`, not the tag that
-`version.server.js` reads — it must not claim to describe a version it doesn't.
-The genuinely authoritative answer is a deck's own `GET /api/openapi.yaml`,
-which the page says.
-
-A malformed spec **fails the build**, naming the problem: an unresolvable
-`$ref`, a `$ref` cycle, an operation with no summary. A tag used but never
-declared in the spec's `tags:` list only warns, and its endpoints are appended
-under a heading with no description — dropping them, or refusing to build the
-whole site, would both be worse when the file arrives from a job in another
-repo. The generated spec is checked upstream for one declared tag per
-operation, so this should stay quiet.
-
-A generated document uses shapes the hand-written one never did, and the
-renderer folds them into something readable rather than listing them raw: an
-`allOf` (a flattened struct) is merged into one object, a `oneOf` with a
-`null` branch (an `Option` of a named type) reads as that type `| null`, and a
-`prefixItems` tuple reads as `[string, integer]`.
+The installer scripts are the exception: `static/install/` is still served from
+`tapedeck.cc/install/…`, because that is the URL people paste
+(`bash -c "$(curl -fsSL https://tapedeck.cc/install/install.sh)"`) and the URL
+the Unraid and ZimaOS templates carry. The redirect for `/install/` is matched
+exactly so that it never shadows them.
 
 ### The 404 page
 

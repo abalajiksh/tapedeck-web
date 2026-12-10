@@ -9,7 +9,7 @@
 #
 # Supported: Debian 13, Ubuntu 26.04, Fedora 43/44, openSUSE Tumbleweed and
 # Leap 16.0, Arch Linux. Anything else: use the container image —
-# https://tapedeck.cc/install/#docker
+# https://docs.tapedeck.cc/install/docker/
 #
 # Without a terminal (or with TAPEDECK_NONINTERACTIVE=1) nothing is asked and
 # the settings come from the environment:
@@ -30,7 +30,7 @@ set -Eeuo pipefail
 
 BASE="https://download.opensuse.org/repositories/home:/abksh:/tapedeck"
 # home:abksh's key — every repository of the project is signed with it. The
-# same fingerprint is printed on https://tapedeck.cc/install/.
+# same fingerprint is printed on https://docs.tapedeck.cc/install/linux/.
 KEY_FPR="A61C52E4D6143F8B39BFC36A3DDBB9C7336FE66A"
 ENV_FILE="/etc/tapedeck/tapedeck.env"
 
@@ -107,7 +107,7 @@ case "${ID:-}" in
     [[ "$ARCH" == x86_64 ]] || die "Arch is built for x86_64 only."
     FAMILY=pacman; REPO=Arch ;;
   *)
-    die "${PRETTY_NAME:-This distribution} has no Tapedeck package. Use the container image: https://tapedeck.cc/install/#docker" ;;
+    die "${PRETTY_NAME:-This distribution} has no Tapedeck package. Use the container image: https://docs.tapedeck.cc/install/docker/" ;;
 esac
 
 # ── Helpers ───────────────────────────────────────────────────────────────

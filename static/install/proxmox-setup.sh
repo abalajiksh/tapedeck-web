@@ -197,7 +197,7 @@ NET0="name=eth0,bridge=${BRG},ip=${NET}"
 [[ "$NET" != dhcp && -n "$GW" ]] && NET0+=",gw=${GW}"
 DESC="<div align='center'><a href='https://tapedeck.cc'><img src='https://tapedeck.cc/favicon.svg' width='64'/></a>
 <h2>Tapedeck</h2><p>A self-hosted music journal.</p>
-<p><a href='https://tapedeck.cc/install/'>Install guide</a> · <a href='https://codeberg.org/abksh/tapedeck'>Source</a></p>
+<p><a href='https://docs.tapedeck.cc/install/proxmox/'>Install guide</a> · <a href='https://codeberg.org/abksh/tapedeck'>Source</a></p>
 <p>Inside the container: <code>update</code> upgrades it. Settings: <code>/etc/tapedeck/tapedeck.env</code></p></div>"
 
 msg_info "Creating container ${CTID}"

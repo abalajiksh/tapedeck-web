@@ -103,7 +103,7 @@
 		<p class="note">
 			Writing one? A plugin is any client that submits to <code>/1/submit-listens</code> with
 			Tapedeck's extended fields — <code>tapedeck_audio</code>, <code>tapedeck_device</code>,
-			<code>tapedeck_chain</code>. The whole shape is in <a href="/docs/">the API docs</a>, and every
+			<code>tapedeck_chain</code>. The whole shape is in <a href="https://docs.tapedeck.cc/api/" target="_blank" rel="noopener">the API docs</a>, and every
 			running instance serves its own spec at <code>/api/openapi.yaml</code>.
 		</p>
 	</div>
@@ -226,7 +226,7 @@
 				>List your plugin</a
 			>
 			<a class="btn outline" href="https://codeberg.org/abksh/tapedeck" rel="noopener">Codeberg</a>
-			<a class="btn outline" href="/docs/">API docs</a>
+			<a class="btn outline" href="https://docs.tapedeck.cc/api/" target="_blank" rel="noopener">API docs</a>
 		</div>
 	</div>
 </section>
@@ -274,7 +274,7 @@
 		font: inherit;
 		font-size: 13.5px;
 		padding: 8px 16px;
-		border-radius: 999px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--color-divider);
 	}
 	.grid {
@@ -286,7 +286,7 @@
 		display: flex;
 		flex-direction: column;
 		padding: 26px 28px;
-		border-radius: 28px;
+		border-radius: var(--radius-lg);
 		border: 1px solid var(--color-divider);
 	}
 	.top {
@@ -413,7 +413,7 @@
 	}
 	.panel {
 		padding: 28px 30px;
-		border-radius: 28px;
+		border-radius: var(--radius-lg);
 		background: #2a2721;
 		border: 1px solid #3f3a31;
 		align-self: start;
@@ -486,7 +486,7 @@
 		gap: 20px;
 		align-items: flex-start;
 		padding: 20px 24px;
-		border-radius: 24px;
+		border-radius: var(--radius-lg);
 		background: var(--color-neutral-100);
 		border: 1px solid var(--color-divider);
 	}

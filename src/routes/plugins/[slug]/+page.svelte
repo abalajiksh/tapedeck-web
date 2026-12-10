@@ -95,14 +95,14 @@
 		color: var(--color-neutral-700);
 		margin-top: 20px;
 		padding: 16px 20px;
-		border-radius: 20px;
+		border-radius: var(--radius-md);
 		background: var(--color-neutral-100);
 		border: 1px solid var(--color-divider);
 	}
 	.upstream {
 		margin-top: 16px;
 		padding: 16px 20px;
-		border-radius: 20px;
+		border-radius: var(--radius-md);
 		background: var(--color-neutral-100);
 		border: 1px solid var(--color-divider);
 	}
@@ -172,12 +172,12 @@
 	.prose :global(code) {
 		font-size: 0.9em;
 		padding: 2px 6px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		background: var(--color-neutral-200);
 	}
 	.prose :global(pre) {
 		padding: 18px 20px;
-		border-radius: 18px;
+		border-radius: var(--radius-md);
 		background: var(--color-neutral-900);
 		color: var(--td-ink-2);
 		overflow-x: auto;
@@ -212,7 +212,7 @@
 		height: auto;
 		margin: 24px 0;
 		border: 1px solid var(--color-divider);
-		border-radius: 14px;
+		border-radius: var(--radius-md);
 	}
 	.prose :global(blockquote) {
 		margin: 20px 0;

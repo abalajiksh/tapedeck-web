@@ -200,7 +200,7 @@
 	.server {
 		padding: 20px 22px;
 		border: 1px solid var(--color-divider);
-		border-radius: 20px;
+		border-radius: var(--radius-md);
 		background: var(--color-bg);
 	}
 	.server-name {
@@ -228,7 +228,7 @@
 	}
 	.fig {
 		padding: 22px 24px;
-		border-radius: 22px;
+		border-radius: var(--radius-md);
 		background: #2a2721;
 	}
 	.fig-n {

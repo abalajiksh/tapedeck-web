@@ -5,3 +5,14 @@
 # Codeberg, so keep it answering.
 /plugins/tapehead /plugins/starling/ 301
 /plugins/tapehead/ /plugins/starling/ 301
+
+# Install, Docs and the API reference moved to docs.tapedeck.cc in December
+# 2026. Old links keep answering. /install/ is matched exactly, never with a
+# splat: the installer scripts under static/install/ are still served from here,
+# and a redirect rule wins over a file at the same path.
+/install /install/ 301
+/install/ https://docs.tapedeck.cc/install/ 301
+/docs https://docs.tapedeck.cc/ 301
+/docs/* https://docs.tapedeck.cc/ 301
+/api https://docs.tapedeck.cc/api/ 301
+/api/* https://docs.tapedeck.cc/api/ 301

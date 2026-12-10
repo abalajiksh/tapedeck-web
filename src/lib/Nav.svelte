@@ -29,13 +29,15 @@
 		{ href: '/patch/', label: 'Patch' },
 		{ href: '/plugins/', label: 'Plugins' },
 		{ href: '/quality/', label: 'Tested' },
-		{ href: '/install/', label: 'Install' },
-		{ href: '/docs/', label: 'Docs' },
-		{ href: '/api/', label: 'API' }
+		// Install, Docs and API live on the docs site and open in a new tab.
+		{ href: 'https://docs.tapedeck.cc/install/', label: 'Install', external: true },
+		{ href: 'https://docs.tapedeck.cc/', label: 'Docs', external: true },
+		{ href: 'https://docs.tapedeck.cc/api/', label: 'API', external: true }
 	];
 
 	// /plugins/<slug> should still light up the Plugins link.
 	const current = (href) => page.url.pathname === href || page.url.pathname.startsWith(href);
+	const isCurrent = (l) => !l.external && current(l.href);
 </script>
 
 <nav>
@@ -50,8 +52,11 @@
 		<a
 			class="navlink"
 			href={l.href}
-			aria-current={current(l.href) ? 'page' : undefined}
-			style:color={current(l.href) ? 'var(--color-accent-700)' : 'var(--color-text)'}>{l.label}</a
+			target={l.external ? '_blank' : undefined}
+			rel={l.external ? 'noopener' : undefined}
+			aria-current={isCurrent(l) ? 'page' : undefined}
+			style:color={isCurrent(l) ? 'var(--color-accent-700)' : 'var(--color-text)'}
+			>{l.label}{#if l.external}<svg class="ext" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="(opens in a new tab)" role="img"><path d="M7 17 17 7M8 7h9v9" /></svg>{/if}</a
 		>
 	{/each}
 
@@ -95,7 +100,7 @@
 		place-items: center;
 		width: 32px;
 		height: 32px;
-		border-radius: 10px;
+		border-radius: var(--radius-md);
 		background: var(--color-accent);
 		color: var(--color-bg);
 	}
@@ -106,6 +111,12 @@
 	.navlink {
 		font-size: 14px;
 		text-decoration: none;
+		white-space: nowrap;
+	}
+	.ext {
+		margin-left: 3px;
+		vertical-align: 1px;
+		opacity: 0.6;
 	}
 	.demo {
 		text-decoration: none;
