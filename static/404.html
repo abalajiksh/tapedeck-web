@@ -4,7 +4,9 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>Not found — Tapedeck</title>
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="preload" as="font" type="font/woff2" href="/fonts/caprasimo-400-latin.woff2" crossorigin />
 		<!--
 			Deliberately standalone: this is served for paths SvelteKit never built,
@@ -67,14 +69,9 @@
 				text-align: center;
 			}
 			.mark {
-				display: inline-grid;
-				place-items: center;
-				width: 44px;
-				height: 44px;
-				border-radius: 6px;
-				background: var(--accent);
-				color: var(--bg);
-				margin-bottom: 26px;
+				display: block;
+				margin: 0 auto 26px;
+				color: var(--text);
 			}
 			h1 {
 				font-family: Caprasimo, Georgia, serif;
@@ -120,13 +117,13 @@
 	</head>
 	<body>
 		<main>
-			<span class="mark">
-				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<rect x="2" y="5" width="20" height="14" rx="3" />
-					<circle cx="8" cy="12" r="2" />
-					<circle cx="16" cy="12" r="2" />
-				</svg>
-			</span>
+			<!-- The app's cassette (src/lib/TapedeckLogo.svelte), inlined. -->
+			<svg class="mark" viewBox="0 0 64 40" width="72" height="45" aria-hidden="true">
+				<path fill="currentColor" fill-rule="evenodd" d="M5 0H59A5 5 0 0 1 64 5V35A5 5 0 0 1 59 40H5A5 5 0 0 1 0 35V5A5 5 0 0 1 5 0ZM21 12H43A7 7 0 0 1 50 19V19A7 7 0 0 1 43 26H21A7 7 0 0 1 14 19V19A7 7 0 0 1 21 12ZM17 40L20.5 32H43.5L47 40Z" />
+				<path fill="#c8553d" d="M8.5 4.5H55.5A1.5 1.5 0 0 1 57 6V6A1.5 1.5 0 0 1 55.5 7.5H8.5A1.5 1.5 0 0 1 7 6V6A1.5 1.5 0 0 1 8.5 4.5Z" />
+				<path fill="#e9a23b" fill-rule="evenodd" d="M16 19A6 6 0 1 0 28 19A6 6 0 1 0 16 19ZM19.7 19A2.3 2.3 0 1 0 24.3 19A2.3 2.3 0 1 0 19.7 19ZM38 19A4 4 0 1 0 46 19A4 4 0 1 0 38 19ZM40.2 19A1.8 1.8 0 1 0 43.8 19A1.8 1.8 0 1 0 40.2 19Z" />
+				<path fill="#e9a23b" d="M23.5 35H40.5A1 1 0 0 1 41.5 36V36A1 1 0 0 1 40.5 37H23.5A1 1 0 0 1 22.5 36V36A1 1 0 0 1 23.5 35Z" />
+			</svg>
 			<h1>Nothing on this side.</h1>
 			<p>That page isn't here — the tape ran out, or the link was wrong.</p>
 			<nav>

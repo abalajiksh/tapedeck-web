@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { toggleTheme, themePref } from '$lib/theme.js';
+	import TapedeckLogo from '$lib/TapedeckLogo.svelte';
 
 	// Which of the three states we are in. Read on mount rather than at module
 	// scope because this renders on the server, where there is no localStorage —
@@ -42,9 +43,7 @@
 
 <nav>
 	<a class="brand" href="/">
-		<span class="mark">
-			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" /><circle cx="8" cy="12" r="2" /><circle cx="16" cy="12" r="2" /></svg>
-		</span>
+		<span class="mark"><TapedeckLogo width={40} /></span>
 		<span class="wordmark">Tapedeck</span>
 	</a>
 
@@ -96,13 +95,8 @@
 		margin-right: auto;
 	}
 	.mark {
-		display: grid;
-		place-items: center;
-		width: 32px;
-		height: 32px;
-		border-radius: var(--radius-md);
-		background: var(--color-accent);
-		color: var(--color-bg);
+		display: flex;
+		color: var(--color-text);
 	}
 	.wordmark {
 		font-family: var(--font-heading);
