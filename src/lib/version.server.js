@@ -25,6 +25,23 @@ function compareSemver(a, b) {
 	return 0;
 }
 
+/** Codeberg is sometimes slow or briefly down, so one bad answer gets retried. */
+async function fetchTags(attempts = 3) {
+	for (let n = 1; ; n++) {
+		try {
+			const res = await fetch(TAGS_URL, {
+				headers: { accept: 'application/json' },
+				signal: AbortSignal.timeout(15000)
+			});
+			if (!res.ok) throw new Error(`Codeberg returned ${res.status}`);
+			return res;
+		} catch (e) {
+			if (n >= attempts) throw e;
+			await new Promise((r) => setTimeout(r, n * 2000));
+		}
+	}
+}
+
 let cached;
 
 export async function latestVersion() {
@@ -32,11 +49,7 @@ export async function latestVersion() {
 	if (cached !== undefined) return cached;
 
 	try {
-		const res = await fetch(TAGS_URL, {
-			headers: { accept: 'application/json' },
-			signal: AbortSignal.timeout(8000)
-		});
-		if (!res.ok) throw new Error(`Codeberg returned ${res.status}`);
+		const res = await fetchTags();
 
 		const tags = await res.json();
 		if (!Array.isArray(tags)) throw new Error('unexpected response shape');
