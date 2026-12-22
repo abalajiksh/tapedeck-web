@@ -3,6 +3,8 @@
 	import { onMount } from 'svelte';
 	import { toggleTheme, themePref } from '$lib/theme.js';
 	import TapedeckLogo from '$lib/TapedeckLogo.svelte';
+	import DiscordIcon from '$lib/DiscordIcon.svelte';
+	import { DISCORD_INVITE, DOCS_URL } from '$lib/community.js';
 
 	// Which of the three states we are in. Read on mount rather than at module
 	// scope because this renders on the server, where there is no localStorage —
@@ -26,14 +28,10 @@
 
 	const links = [
 		{ href: '/features/', label: 'Features' },
-		{ href: '/shelf/', label: 'The Shelf' },
-		{ href: '/patch/', label: 'Patch' },
+		{ href: '/whats-new/', label: 'What’s new' },
 		{ href: '/plugins/', label: 'Plugins' },
-		{ href: '/quality/', label: 'Tested' },
-		// Install, Docs and API live on the docs site and open in a new tab.
-		{ href: 'https://docs.tapedeck.cc/install/', label: 'Install', external: true },
-		{ href: 'https://docs.tapedeck.cc/', label: 'Docs', external: true },
-		{ href: 'https://docs.tapedeck.cc/api/', label: 'API', external: true }
+		// The docs site also holds Install and the API reference.
+		{ href: DOCS_URL, label: 'Docs', external: true }
 	];
 
 	// /plugins/<slug> should still light up the Plugins link.
@@ -47,17 +45,23 @@
 		<span class="wordmark">Tapedeck</span>
 	</a>
 
-	{#each links as l (l.href)}
-		<a
-			class="navlink"
-			href={l.href}
-			target={l.external ? '_blank' : undefined}
-			rel={l.external ? 'noopener' : undefined}
-			aria-current={isCurrent(l) ? 'page' : undefined}
-			style:color={isCurrent(l) ? 'var(--color-accent-700)' : 'var(--color-text)'}
-			>{l.label}{#if l.external}<svg class="ext" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="(opens in a new tab)" role="img"><path d="M7 17 17 7M8 7h9v9" /></svg>{/if}</a
-		>
-	{/each}
+	<div class="links">
+		{#each links as l (l.href)}
+			<a
+				class="navlink"
+				href={l.href}
+				target={l.external ? '_blank' : undefined}
+				rel={l.external ? 'noopener' : undefined}
+				aria-current={isCurrent(l) ? 'page' : undefined}
+				style:color={isCurrent(l) ? 'var(--color-accent-700)' : 'var(--color-text)'}
+				>{l.label}{#if l.external}<svg class="ext" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="(opens in a new tab)" role="img"><path d="M7 17 17 7M8 7h9v9" /></svg>{/if}</a
+			>
+		{/each}
+	</div>
+
+	{#if DISCORD_INVITE}
+		<a class="td-theme-btn" href={DISCORD_INVITE} target="_blank" rel="noopener" title="Join the Discord" aria-label="Join the Discord"><DiscordIcon /></a>
+	{/if}
 
 	<button
 		type="button"
@@ -117,28 +121,39 @@
 		flex: none;
 		white-space: nowrap;
 	}
-	/* Narrow: wrap to a second row rather than hiding links behind a menu the
-	   site is too small to need. The brand claims the first row on its own. */
-	@media (max-width: 860px) {
+	.links {
+		display: flex;
+		gap: 24px;
+	}
+	/* Narrow: the links take a second row of their own. There are few enough
+	   that hiding them behind a menu would only cost a tap. */
+	@media (max-width: 760px) {
 		nav {
 			flex-wrap: wrap;
-			gap: 12px 18px;
-			padding: 12px 18px;
+			gap: 12px;
+			padding: 12px 20px;
 		}
-		.brand {
-			margin-right: auto;
-		}
-		.navlink {
-			font-size: 13px;
+		.links {
+			order: 1;
+			flex: 1 0 100%;
+			justify-content: space-between;
+			gap: 12px;
 		}
 	}
-	@media (max-width: 560px) {
+	/* Brand, both icons and the demo button have to share one 335px row. */
+	@media (max-width: 420px) {
+		nav {
+			gap: 10px 8px;
+		}
 		.brand {
-			flex: 1 0 100%;
-			margin-right: 0;
+			gap: 7px;
+		}
+		.wordmark {
+			font-size: 17px;
 		}
 		.demo {
-			margin-left: auto;
+			font-size: 13px;
+			padding-inline: 10px;
 		}
 	}
 </style>

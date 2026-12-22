@@ -16,3 +16,7 @@
 /docs/* https://docs.tapedeck.cc/ 301
 /api https://docs.tapedeck.cc/api/ 301
 /api/* https://docs.tapedeck.cc/api/ 301
+
+# The Shelf page became one of the four feature pages in December 2026.
+/shelf /features/shelf-and-concerts/ 301
+/shelf/ /features/shelf-and-concerts/ 301

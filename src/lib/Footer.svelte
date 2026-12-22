@@ -1,16 +1,19 @@
+<script>
+	import { DISCORD_INVITE, DOCS_URL, SOURCE_URL } from '$lib/community.js';
+</script>
+
 <footer>
 	<div class="inner">
 		<span class="brand">tapedeck.cc</span>
-		<a href="/">Home</a>
 		<a href="/features/">Features</a>
-		<a href="/shelf/">The Shelf</a>
-		<a href="/patch/">Patch</a>
+		<a href="/whats-new/">What’s new</a>
 		<a href="/plugins/">Plugins</a>
-		<a href="/quality/">Tested</a>
-		<a href="https://docs.tapedeck.cc/install/" target="_blank" rel="noopener">Install</a>
-		<a href="https://docs.tapedeck.cc/" target="_blank" rel="noopener">Docs</a>
-		<a href="https://docs.tapedeck.cc/api/" target="_blank" rel="noopener">API</a>
-		<a href="/demo/">Demo</a>
+		<a href="/quality/">Tested &amp; known gaps</a>
+		<a href="https://docs.tapedeck.cc/install/">Install</a>
+		<a href={DOCS_URL}>Docs</a>
+		<a href="https://docs.tapedeck.cc/api/">API</a>
+		<a href={SOURCE_URL}>Source</a>
+		{#if DISCORD_INVITE}<a href={DISCORD_INVITE}>Discord</a>{/if}
 		<span class="credit"
 			>Built on MusicBrainz, ListenBrainz, Every Noise at Once, LRCLIB and Discogs.</span
 		>

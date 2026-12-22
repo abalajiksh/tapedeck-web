@@ -21,16 +21,9 @@
 
 <header class="hd">
 	<div class="wrap">
-		<span class="tag tag-accent-2">Plugins &amp; clients</span>
-		<h1>The deck is the server. These are the things that talk to it.</h1>
+		<h1>Plugins &amp; clients</h1>
 		<p class="lede">
-			Anything speaking the ListenBrainz Core API already works with a URL and a token. A plugin
-			exists where that isn't enough — where a player knows something the wire format has no field
-			for: the output device, the real signal path, the file that was actually decoded.
-		</p>
-		<p class="sub">
-			Every status below is honest. Some of it works today, plenty of it does not yet, and the page
-			says which is which.
+			Anything that speaks ListenBrainz already works. These add more, and each one says how finished it is.
 		</p>
 	</div>
 </header>
@@ -100,103 +93,12 @@
 			<p class="empty">Nothing in {cat} yet.</p>
 		{/if}
 
-		<p class="note">
-			Writing one? A plugin is any client that submits to <code>/1/submit-listens</code> with
-			Tapedeck's extended fields — <code>tapedeck_audio</code>, <code>tapedeck_device</code>,
-			<code>tapedeck_chain</code>. The whole shape is in <a href="https://docs.tapedeck.cc/api/" target="_blank" rel="noopener">the API docs</a>, and every
-			running instance serves its own spec at <code>/api/openapi.yaml</code>.
-		</p>
-	</div>
-</section>
-
-<section class="dark">
-	<div class="wrap">
-		<span class="tag" style="background:var(--color-accent-800); color:var(--color-accent-200)"
-			>In development</span
-		>
-		<h2 class="dh">Analysis that reads the music, not just the metadata.</h2>
-		<div class="two">
-			<div>
-				<p class="dp">
-					The Genre Map and Playlist Lab today are built on <strong>Every Noise at Once</strong>,
-					which places <em>artists</em>. That is a real map and a useful one, but it means every
-					track by one artist shares the same six sound coordinates — the four listening axes are
-					all that separate them. Tapedeck has always said so rather than dressing it up as
-					per-recording audio analysis.
-				</p>
-				<p class="dp">
-					<strong>They are a placeholder.</strong> The replacement is
-					<a href="/plugins/audio-analysis/">Vafthrudnir</a>, a pure-DSP companion that measures
-					rhythm, key, spectrum, structure and dynamics from the actual audio files, sitting beside
-					the library you already have. The server keeps the coordinates; the companion does the
-					decoding, near the files, where the bandwidth already is.
-				</p>
-				<p class="dp">
-					When it lands, a track gets its own position rather than inheriting its artist's, and
-					"similar" stops meaning "by someone adjacent". It exists now: twelve extractors and an
-					AcoustID fingerprint run over a file today, and the library health checker runs as a
-					service with its own web UI. What is unbuilt is the part that reaches Tapedeck — storing
-					the results, scheduling them, sending them — so nothing on the Genre Map has moved yet.
-				</p>
-			</div>
-			<div class="panel">
-				<div class="eyebrow">Where the coordinates come from</div>
-				<div class="rows">
-					<div class="row">
-						<span class="tag" style="background:#3d372c; color:var(--td-ink-2); flex:none">Today</span>
-						<span
-							>Six axes from Every Noise, through the artist. Four from your own listening — era,
-							familiarity, hour of day, recency.</span
-						>
-					</div>
-					<div class="row">
-						<span
-							class="tag"
-							style="background:var(--color-accent-800); color:var(--color-accent-200); flex:none"
-							>Next</span
-						>
-						<span
-							>Per-recording features computed from the file itself, via a plugin sitting beside your
-							Plex, Jellyfin or OpenSubsonic library.</span
-						>
-					</div>
-				</div>
-				<p class="fine">
-					Tracks with no place on the map are dropped and counted, never parked in the middle. That
-					rule survives the change.
-				</p>
-			</div>
-		</div>
-	</div>
-</section>
-
-<section class="apps">
-	<div class="wrap">
-		<h2 class="h2">One server of record, many ways in.</h2>
-		<p class="lede2">
-			Starling, on Android, Fire TV and iOS, is a client for your deck. The desktop and Apple TV
-			apps are planned as both a client and a standalone instance in their own right. Several instances can share users and secrets and merge — but the self-hosted
-			server stays the <strong>ultimate source of truth</strong>. Anything else is a cache with a
-			nice screen on it.
-		</p>
-		<div class="appgrid">
-			{#each data.apps as a (a.name)}
-				<div class="card elev-sm appcard">
-					<span class="tag" style:background={stat(a.status).bg} style:color={stat(a.status).fg}
-						>{stat(a.status).label}</span
-					>
-					<div class="card-title">{a.name}</div>
-					<p class="card-body">{a.body}</p>
-				</div>
-			{/each}
-		</div>
 	</div>
 </section>
 
 <section class="road">
 	<div class="wrap">
 		<h2 class="h2">On the roadmap</h2>
-		<p class="lede2">In rough order of how close each one is.</p>
 		<div class="roadlist">
 			{#each data.roadmap as r (r.title)}
 				<div class="ritem">
@@ -214,19 +116,11 @@
 </section>
 
 <section class="cta">
-	<div class="wrap center">
-		<h2 class="ch">Building something that should talk to a deck?</h2>
-		<p class="cp">
-			The API is documented by the binary that serves it, and the extended fields are stable. To get
-			listed here, add a folder to this site's plugin registry and open a pull request — no site code
-			to touch.
-		</p>
+	<div class="wrap">
+		<h2 class="ch">Made something for Tapedeck?</h2>
 		<div class="cbtns">
-			<a class="btn primary" href="https://github.com/abalajiksh/tapedeck-web#adding-your-plugin-to-the-site" rel="noopener"
-				>List your plugin</a
-			>
-			<a class="btn outline" href="https://codeberg.org/abksh/tapedeck" rel="noopener">Codeberg</a>
-			<a class="btn outline" href="https://docs.tapedeck.cc/api/" target="_blank" rel="noopener">API docs</a>
+			<a class="btn primary" href="https://github.com/abalajiksh/tapedeck-web#adding-your-plugin-to-the-site">List your plugin</a>
+			<a class="btn outline" href="https://docs.tapedeck.cc/developers/build-a-client/">Build a client</a>
 		</div>
 	</div>
 </section>
@@ -252,12 +146,6 @@
 		margin-top: 20px;
 		color: var(--color-neutral-700);
 		text-wrap: pretty;
-	}
-	.sub {
-		font-size: 16px;
-		max-width: 60ch;
-		margin-top: 12px;
-		color: var(--color-neutral-700);
 	}
 
 	.listing {
@@ -381,94 +269,11 @@
 		color: var(--color-neutral-600);
 		font-size: 15px;
 	}
-	.note {
-		font-size: 14px;
-		color: var(--color-neutral-600);
-		margin-top: 22px;
-		max-width: 70ch;
-	}
 
-	.dark {
-		padding: 80px 32px;
-		background: var(--color-neutral-900);
-		color: var(--td-ink);
-	}
-	.dh {
-		font-size: 38px;
-		letter-spacing: -0.02em;
-		color: var(--td-ink);
-		margin-top: 18px;
-		max-width: 22ch;
-	}
-	.two {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-		gap: 40px;
-		margin-top: 24px;
-	}
-	.dp {
-		font-size: 17px;
-		color: var(--td-ink-2);
-		text-wrap: pretty;
-	}
-	.panel {
-		padding: 28px 30px;
-		border-radius: var(--radius-lg);
-		background: #2a2721;
-		border: 1px solid #3f3a31;
-		align-self: start;
-	}
-	.eyebrow {
-		font-size: 11px;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: var(--color-neutral-500);
-	}
-	.rows {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-		margin-top: 16px;
-	}
-	.row {
-		display: flex;
-		gap: 14px;
-		align-items: baseline;
-		font-size: 14px;
-		color: var(--td-ink-2);
-	}
-	.fine {
-		margin: 18px 0 0;
-		font-size: 12.5px;
-		color: var(--color-neutral-500);
-	}
-
-	.apps {
-		padding: 80px 32px;
-	}
 	.h2 {
 		font-size: 38px;
 		letter-spacing: -0.02em;
 		max-width: 22ch;
-	}
-	.lede2 {
-		font-size: 17px;
-		color: var(--color-neutral-700);
-		max-width: 64ch;
-		margin-top: 14px;
-		text-wrap: pretty;
-	}
-	.appgrid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-		gap: 16px;
-		margin-top: 34px;
-	}
-	.appcard {
-		padding: 24px;
-	}
-	.appcard .card-title {
-		margin-top: 10px;
 	}
 
 	.road {
@@ -514,28 +319,17 @@
 		background: var(--color-neutral-900);
 		color: var(--td-ink);
 	}
-	.center {
-		text-align: center;
-	}
 	.ch {
 		font-size: clamp(30px, 3.6vw, 44px);
 		letter-spacing: -0.02em;
 		color: var(--td-ink);
-		max-width: 24ch;
-		margin: 0 auto;
-	}
-	.cp {
-		font-size: 17px;
-		color: var(--color-neutral-400);
-		max-width: 56ch;
-		margin: 16px auto 0;
+		margin: 0;
 	}
 	.cbtns {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 12px;
-		justify-content: center;
-		margin-top: 26px;
+		margin-top: 22px;
 	}
 	.cbtns .btn {
 		text-decoration: none;
@@ -558,8 +352,6 @@
 		.listing {
 			padding: 0 20px 56px;
 		}
-		.dark,
-		.apps,
 		.road,
 		.cta {
 			padding: 56px 20px;
