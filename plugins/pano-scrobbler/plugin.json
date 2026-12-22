@@ -4,7 +4,7 @@
   "kind": "Scrobble client",
   "category": "Players",
   "status": "shipped",
-  "summary": "The primary ingest client and the inspiration for a good deal of this. Add a custom ListenBrainz server, paste a token, and it covers Walkman, Android and desktop Linux via MPRIS.",
+  "summary": "The main way to scrobble from Android, Walkman and desktop Linux. Add a custom ListenBrainz server, paste a token, done.",
   "adds": "Nothing to install on the Tapedeck side — it already speaks the API",
   "link": "https://github.com/kawaiiDango/pano-scrobbler",
   "linkLabel": "View on GitHub",

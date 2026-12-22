@@ -1,5 +1,6 @@
 <script>
-	import { DEMO_URL, ACCOUNT, RESET_AT, RULES, NOTES } from '$lib/demoData.js';
+	import Join from '$lib/Join.svelte';
+	import { DEMO_URL, ACCOUNT, RESET_AT, RULES } from '$lib/demoData.js';
 
 	// Same pattern as the install page: a copy button that falls back to the
 	// text simply being there to select when the clipboard is refused.
@@ -26,14 +27,8 @@
 
 <header class="page-head">
 	<div class="wrap">
-		<span class="tag tag-accent">Live demo</span>
-		<h1>Here is the login. Open it in a second tab.</h1>
-		<p class="lede">
-			<a href={DEMO_URL} rel="noopener">demo.tapedeck.cc</a> is a real Tapedeck with years of listening
-			in it — the same binary the packages install, on a Raspberry Pi Zero 2 W. One account is shared
-			with everyone, it is the admin, and everything in the database is thrown away and rebuilt at
-			{RESET_AT} every night.
-		</p>
+		<h1>Try it with years of listening already in it.</h1>
+		<p class="lede">The real thing, running on a Raspberry Pi Zero 2 W. Wiped at {RESET_AT} every night.</p>
 	</div>
 </header>
 
@@ -42,11 +37,6 @@
 		<div class="signin">
 			<div class="creds">
 				<h2 class="h2 flush">The shared account</h2>
-				<p class="para sm">
-					Open the demo in a new tab and come back here to copy each field — that is what this page
-					is for.
-				</p>
-
 				<div class="field">
 					<span class="field-l">Username</span>
 					<code class="field-v">{ACCOUNT.username}</code>
@@ -77,23 +67,12 @@
 						rel="noopener">Open the demo in a new tab ↗</a
 					>
 				</div>
-				<p class="fine">
-					It opens in a new tab on purpose, so this one stays where it is with the password on it.
-				</p>
 			</div>
 
 			<aside class="warn-card">
 				<span class="tag warn-tag">Read this first</span>
 				<p class="warn-lede">
-					This login is <strong>admin, and public</strong>. Everyone who opens this page gets the
-					same one, so anything you connect to it, anyone can read.
-				</p>
-				<p class="warn-body">
-					Have a look around with it — then make yourself an ordinary account and do the rest of your
-					looking from there.
-				</p>
-				<p class="warn-body">
-					Nothing you do needs cleaning up afterwards. The reset at {RESET_AT} takes care of it.
+					This login is <strong>admin, and public</strong>. Anything you connect to it, anyone can read.
 				</p>
 			</aside>
 		</div>
@@ -103,11 +82,6 @@
 <section class="band">
 	<div class="wrap">
 		<h2 class="h2">Three house rules</h2>
-		<p class="para wide mt-sm">
-			None of them are there to stop you trying things. They are there because a shared admin login on
-			a public server is exactly as dangerous as it sounds, and because the nightly wipe makes almost
-			everything else safe.
-		</p>
 		<div class="rules mt">
 			{#each RULES as r (r.n)}
 				<article class="rule" class:warn={r.tone === 'warn'}>
@@ -115,7 +89,6 @@
 					<div>
 						<h3 class="rule-t">{r.title}</h3>
 						<p class="rule-b">{r.body}</p>
-						<p class="rule-b dim">{r.body2}</p>
 					</div>
 				</article>
 			{/each}
@@ -123,35 +96,7 @@
 	</div>
 </section>
 
-<section class="band surface">
-	<div class="wrap">
-		<h2 class="h2">What you are actually looking at</h2>
-		<div class="grid-320 mt">
-			{#each NOTES as [title, body] (title)}
-				<div class="card elev-sm pad-sm">
-					<div class="card-title">{title}</div>
-					<p class="card-body">{body}</p>
-				</div>
-			{/each}
-		</div>
-	</div>
-</section>
-
-<section class="band dark">
-	<div class="wrap narrow-wrap">
-		<h2 class="h2-mid ink">Liked it enough to keep the history?</h2>
-		<p class="para ink-2">
-			Then run your own, where the account is yours and nothing is wiped at two in the morning. It is
-			one package on openSUSE, Fedora, Debian, Ubuntu or Arch, and the first run walks you through
-			creating the admin account — there is no token to copy out of a console.
-		</p>
-		<div class="cta-row">
-			<a class="btn accent-btn big" href="https://docs.tapedeck.cc/install/" target="_blank" rel="noopener">Install it</a>
-			<a class="btn outline big" href="/features/">Every feature, in depth</a>
-			<a class="btn outline big" href="https://docs.tapedeck.cc/" target="_blank" rel="noopener">Quickstart &amp; API</a>
-		</div>
-	</div>
-</section>
+<Join />
 
 <style>
 	.flush {
@@ -159,21 +104,6 @@
 	}
 	.mt {
 		margin-top: 26px;
-	}
-	.mt-sm {
-		margin-top: 14px;
-	}
-	.narrow-wrap {
-		max-width: 760px;
-	}
-	.h2-mid {
-		font-size: clamp(30px, 3.4vw, 46px);
-		letter-spacing: -0.02em;
-		line-height: 1.06;
-		margin-top: 20px;
-	}
-	.pad-sm {
-		padding: 22px;
 	}
 	.cta-row {
 		display: flex;
@@ -271,12 +201,6 @@
 		line-height: 1.5;
 		color: var(--color-accent-900);
 	}
-	.warn-body {
-		margin: 12px 0 0;
-		font-size: 14.5px;
-		line-height: 1.6;
-		color: var(--color-accent-800);
-	}
 
 	/* ── the rules ────────────────────────────────────── */
 	.rules {
@@ -322,17 +246,11 @@
 		line-height: 1.65;
 		color: var(--color-text);
 	}
-	.rule-b.dim {
-		color: var(--color-neutral-600);
-	}
 	/* The warn card is light in both themes, so its text cannot inherit the
 	   theme's ink — in dark mode that is cream on cream. */
 	.rule.warn .rule-t,
 	.rule.warn .rule-b {
 		color: var(--color-accent-900);
-	}
-	.rule.warn .rule-b.dim {
-		color: var(--color-accent-800);
 	}
 
 	@media (max-width: 900px) {

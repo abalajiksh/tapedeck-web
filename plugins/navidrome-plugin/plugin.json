@@ -4,8 +4,8 @@
   "kind": "Server plugin",
   "category": "Servers",
   "status": "shipped",
-  "summary": "A plugin on the Navidrome side, pushing each user's plays to their own deck rather than Tapedeck polling from outside. One Navidrome can feed several instances — user A to server X, users B and C to server Y. It carries what the plain ListenBrainz path has no field for: the decoded format from Navidrome's own metadata, the client app, a now-playing playhead that honours pause and resume, Navidrome's id for the played file so cover art works, and optionally the lyrics sitting in your files. Built against Navidrome 0.64.2 and Tapedeck's v0.125 API; the deck's half of the path, plugin mode, shipped in v0.125.0.",
-  "adds": "The decoded format, bit depth and lossless verdict, the player app for chain attribution, a playhead that follows pause rather than guessing, and the song id that makes cover art and the library pages work",
+  "summary": "Sends each person's plays from Navidrome to their own deck, with the format, the app, cover art and optionally lyrics.",
+  "adds": "The decoded format, the player app, and a position that follows pause",
   "link": "https://codeberg.org/princefred/tapedeck-for-navidrome",
   "linkLabel": "View on Codeberg",
   "order": 20

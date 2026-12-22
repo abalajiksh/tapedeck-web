@@ -173,6 +173,31 @@ here and every merged plugin PR refreshes it. If you tag a release on Codeberg
 and want the site to follow without a commit here, trigger a rebuild of the
 Cloudflare project from the release pipeline.
 
+### Copy, screenshots and mock-ups
+
+Keep it short: a heading, a sentence or two, and something to look at. Detail
+belongs on [docs.tapedeck.cc](https://docs.tapedeck.cc/), which each section
+links to.
+
+- `src/lib/features.js` holds the four feature pages; `src/lib/releases.js` the
+  What's new page. **Add an entry there for each minor release.**
+- `src/lib/qualityData.js` holds what is tested and the known gaps. Recheck the
+  gaps when you add a release.
+- `src/lib/mock/` holds the interactive mock-ups. Their rules and scores copy the
+  docs' concepts pages, so change them together.
+- `static/shots/` holds app screenshots, a light and a dark one of each. They come
+  from `src/assets/shots/` in the docs repo, cropped and re-encoded:
+
+  ```bash
+  ffmpeg -i rack.dark.png -vf "crop=iw:min(ih\,iw*0.64):0:0,scale=1400:-2" x.png && cwebp -q 80 x.png -o static/shots/rack.dark.webp
+  ```
+
+### The Discord link
+
+`DISCORD_INVITE` in `src/lib/community.js` puts it in the menu, the footer and the
+closing band. Use an invite that never expires. While it is empty, all of them are
+hidden.
+
 ### Install, Docs and the API reference
 
 These live on the docs site, **[docs.tapedeck.cc](https://docs.tapedeck.cc/)**,
