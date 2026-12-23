@@ -81,6 +81,9 @@
 						{#if p.hasPage}
 							<a class="btn btn-secondary" href="/plugins/{p.slug}/">Read more</a>
 						{/if}
+						{#if p.docs}
+							<a class="btn btn-ghost" href={p.docs}>Docs</a>
+						{/if}
 						{#if p.link}
 							<a class="btn btn-ghost" href={p.link} rel="noopener">{p.linkLabel}</a>
 						{/if}

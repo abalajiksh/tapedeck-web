@@ -1,0 +1,13 @@
+{
+  "name": "tapedeck-mpd",
+  "by": "by abksh, a fork of listenbrainz-mpd",
+  "kind": "Scrobble client",
+  "category": "Players",
+  "status": "shipped",
+  "summary": "Runs beside MPD and tells the deck what it really played, through which output, and what you skipped. Pairs with a code, and keeps listens until the deck can be reached. You build it from source for now.",
+  "adds": "The real format, the output device, skips, and optionally loves, lyrics and covers",
+  "link": "https://codeberg.org/abksh/tapedeck-mpd",
+  "linkLabel": "View on Codeberg",
+  "docs": "https://docs.tapedeck.cc/guides/mpd/",
+  "order": 15
+}

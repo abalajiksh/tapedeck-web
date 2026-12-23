@@ -55,6 +55,7 @@ The folder name is the URL slug, so keep it lowercase and hyphenated.
 | `adds` | optional | The "What it adds" line |
 | `link` | optional | Absolute `http(s)` URL to the repo or project |
 | `linkLabel` | optional | Defaults to "View on GitHub" when `link` is set |
+| `docs` | optional | Absolute `http(s)` URL to a setup guide, shown as its own button |
 | `upstream` | optional | An issue elsewhere that this plugin is waiting on — see below. One object, an array of them, or a bare URL string |
 | `order` | optional | Explicit sort position. Without it, entries sort by status then name — but if *any* entry has one, that ordering takes over, so set it on all of them or none |
 

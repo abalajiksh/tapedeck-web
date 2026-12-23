@@ -40,8 +40,11 @@
 		</div>
 	{/if}
 
-	{#if p.link}
-		<a class="btn btn-primary out" href={p.link} rel="noopener">{p.linkLabel}</a>
+	{#if p.link || p.docs}
+		<div class="out">
+			{#if p.link}<a class="btn btn-primary" href={p.link} rel="noopener">{p.linkLabel}</a>{/if}
+			{#if p.docs}<a class="btn btn-secondary" href={p.docs}>Read the docs</a>{/if}
+		</div>
 	{/if}
 
 	<!-- Rendered from plugins/<slug>/README.md at build time. -->
@@ -136,8 +139,12 @@
 	}
 
 	.out {
-		display: inline-block;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
 		margin-top: 20px;
+	}
+	.out a {
 		text-decoration: none;
 	}
 	.prose {

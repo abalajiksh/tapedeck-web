@@ -121,6 +121,9 @@ function validate(slug, m) {
 	if (m.link && !/^https?:\/\//.test(m.link)) {
 		throw new Error(`plugins/${slug}/plugin.json: link must be an absolute http(s) URL`);
 	}
+	if (m.docs && !/^https?:\/\//.test(m.docs)) {
+		throw new Error(`plugins/${slug}/plugin.json: docs must be an absolute http(s) URL`);
+	}
 }
 
 function build() {
@@ -139,6 +142,7 @@ function build() {
 			adds: m.adds ?? '',
 			link: m.link ?? '',
 			linkLabel: m.linkLabel || (m.link ? 'View on GitHub' : ''),
+			docs: m.docs ?? '',
 			upstream: normalizeUpstream(slug, m.upstream),
 			order: typeof m.order === 'number' ? m.order : null,
 			// A README is what earns a detail page. Without one there is nothing
