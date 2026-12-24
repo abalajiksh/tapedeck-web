@@ -2,6 +2,20 @@
  * using Tapedeck would notice. Point releases fold into their minor one. */
 export const RELEASES = [
 	{
+		version: '0.142',
+		date: '24 December 2026',
+		title: 'Clean up listens as they arrive',
+		items: [
+			'Your own rules: fix names, split joined artists, hold odd listens for review',
+			'Name the players that send you listens',
+			'Streaks, your busiest week, and how often you repeat a track',
+			'Plays over time on artist and album pages',
+			'Concerts and music videos from Jellyfin and Emby',
+			'Large history imports need far less memory'
+		],
+		fixes: 'Artists and albums with accented capitals find their listens again, and deleting a listen no longer stops halfway.'
+	},
+	{
 		version: '0.141',
 		date: '22 December 2026',
 		title: 'Concerts, the rack and network players',
