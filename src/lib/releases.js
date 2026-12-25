@@ -2,6 +2,18 @@
  * using Tapedeck would notice. Point releases fold into their minor one. */
 export const RELEASES = [
 	{
+		version: '0.143',
+		date: '25 December 2026',
+		title: 'Sign in with an account you already have',
+		items: [
+			'Sign in through an OpenID Connect provider or an LDAP directory',
+			'Send a playlist to one library of your media server',
+			'Reach outside services through a proxy',
+			'Every server setting has a place in one file'
+		],
+		fixes: 'Music on a WiiM over AirPlay is no longer filed as MP3 or as skipped, and tidying up artists and albums settles in one go.'
+	},
+	{
 		version: '0.142',
 		date: '24 December 2026',
 		title: 'Clean up listens as they arrive',
